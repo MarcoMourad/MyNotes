@@ -20,6 +20,11 @@
 - 🎙️ **Audio notes** — record while writing, tap a marker to hear that moment
 - 📋 **Templates** — study planner, to-do, summary, exam sheet, Cornell notes, weekly schedule
 - 💾 **Auto-backup** to a folder you choose, plus manual backup export/import
+- 🖼️ **Paste screenshots with Ctrl+V** while drawing, plus drag-and-drop images/PDFs
+- 🧑‍🏫 **Black Board** — realistic chalkboard page/board style with chalk writing
+- 🖱️ **Selection right-click menu** — Save as Screenshot, Copy, Delete, Move to another page, print selected region (Ctrl+C/X/V/D too)
+- 🖼️ **Real library thumbnails** — each notebook shows its actual first page, with pinning, Recent section, and sorting
+- 🖥️ **Presentation mode** — fullscreen, UI hidden, laser pointer ready
 - 🌙 Calm dark interface with notebook tabs, grouped toolbar, and favorite pens bar
 - 🌐 **Arabic / English** UI toggle (RTL/LTR)
 - 🔒 **Private by design** — everything is stored locally on your device, no account, no cloud, no tracking
