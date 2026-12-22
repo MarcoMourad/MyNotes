@@ -1,0 +1,50 @@
+# MyNotes 📝
+
+**MyNotes** is a personal, fully offline handwritten-notes desktop app for Windows — built as my own alternative to Goodnotes, with **unlimited notebooks and pages** and no paywall.
+
+> برنامج نوتس شخصي لويندوز، بيشتغل أوفلاين بالكامل، كشاكيل وصفحات من غير أي حد.
+
+## Features
+
+- 📚 **Unlimited notebooks & pages** — folders, tags, and global search (titles, typed text, and PDF text) that jumps to the exact page
+- ✒️ **6 pen types** — Fountain, Ball, Brush, Pencil, Marker, Calligraphy — with solid/dashed/dotted line styles and live preview
+- 🎛️ **Pen settings** — Tip Sharpness, Pressure Sensitivity, Stroke Stabilization, Draw and Hold, and Writing Delay (0–200 ms)
+- 🖱️ **Mouse-first** — left click + hold to draw, **right click + hold to erase**, stroke smoothing for clean mouse handwriting
+- 🎡 **Floating tool wheel** — draggable radial menu, click the center to collapse it to a small circle, fully customizable from settings
+- 📄 **PDF import & annotate** — lecture slides become a notebook you can write and highlight on, insert blank pages, export back to PDF (works offline, pdf.js bundled)
+- 🔦 **Smooth laser pointer** — silky glowing trail with smoothness/thickness/fade/color settings
+- 📏 **Professional ruler** — frosted acrylic, cm/mm on both edges, angle & length badge, angle snapping, resizable, cm/inch
+- 🔷 **13 geometric shapes** including X/Y axes, optional fill
+- 🎴 **Flashcards** with spaced repetition and study stats
+- ♾️ **Infinite whiteboard** with minimap and export
+- 🎙️ **Audio notes** — record while writing, tap a marker to hear that moment
+- 📋 **Templates** — study planner, to-do, summary, exam sheet, Cornell notes, weekly schedule
+- 💾 **Auto-backup** to a folder you choose, plus manual backup export/import
+- 🌙 Calm dark interface with notebook tabs, grouped toolbar, and favorite pens bar
+- 🌐 **Arabic / English** UI toggle (RTL/LTR)
+- 🔒 **Private by design** — everything is stored locally on your device, no account, no cloud, no tracking
+
+## Run it
+
+### As a desktop app (Electron)
+
+```bash
+npm install
+npm start
+```
+
+### In a browser
+
+Just open `index.html` — the whole app is a single self-contained file and works offline.
+
+## Tech
+
+- Vanilla HTML/CSS/JavaScript (single-file app, no build step)
+- Canvas 2D with Pointer Events for drawing
+- IndexedDB + localStorage for local persistence
+- [pdf.js](https://mozilla.github.io/pdf.js/) bundled inline for offline PDF import
+- [Electron](https://www.electronjs.org/) shell for the Windows desktop app
+
+## Author
+
+**Marco Mourad Mosaad** — built for personal study use.
