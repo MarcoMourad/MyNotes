@@ -179,7 +179,7 @@ input,select,textarea{font:inherit;color:var(--ink)}
 #thumbs{width:148px;flex:none;background:var(--panel2);border-inline-end:1px solid var(--line);
   overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:14px}
 .thumb{text-align:center}
-.thumb canvas{width:112px;height:158px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.18);
+.thumb canvas{width:112px;height:auto;display:block;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.18);
   border:2.5px solid transparent;cursor:pointer;background:#fff;display:block;margin:0 auto}
 .thumb.current canvas{border-color:var(--accent)}
 .thumb .thumb-num{font-size:12px;color:var(--muted);font-weight:700;margin-top:4px}
@@ -960,7 +960,47 @@ body.presenting #stageWrap{background:var(--bg)}
    MyNotes v2 — professional pen engine, laser, ruler, shapes,
    right-hold erase, Arabic/English. Single file, offline.
    ============================================================ */
-var PAGE_W = 794, PAGE_H = 1123;
+var PAGE_W = 794, PAGE_H = 1123; /* current page logical size (A4 @96dpi default) */
+var DEF_PAGE_W = 794, DEF_PAGE_H = 1123;
+/* Per-page native size: PDF pages store pw/ph (logical units),
+   pdfW/pdfH (original points) and imgW/imgH (stored render px).
+   Pages without pw/ph are classic A4. PAGE_W/PAGE_H always mirror
+   the page currently being drawn/edited. */
+function pageDims(page){
+  if(page && page.pw > 40 && page.ph > 40) return { w: page.pw, h: page.ph };
+  return { w: DEF_PAGE_W, h: DEF_PAGE_H };
+}
+function syncPageDims(page){
+  var d = pageDims(page); PAGE_W = d.w; PAGE_H = d.h; return d;
+}
+function withPageDims(page, fn){
+  var ow = PAGE_W, oh = PAGE_H, d = pageDims(page);
+  PAGE_W = d.w; PAGE_H = d.h;
+  try{ return fn(); } finally{ PAGE_W = ow; PAGE_H = oh; }
+}
+/* original PDF points -> logical units: 96dpi (A4 stays 794x1123),
+   long edge clamped so pens/text keep a sane relative size */
+function pdfLogicalDims(ptW, ptH){
+  var w = ptW * 96 / 72, h = ptH * 96 / 72;
+  var long = Math.max(w, h), k = 1;
+  if(long > 1500) k = 1500 / long;
+  else if(long < 900) k = 900 / long;
+  return { w: Math.round(w * k), h: Math.round(h * k) };
+}
+function pagePtSize(page){
+  if(page && page.pdfW > 0 && page.pdfH > 0)
+    return { w: page.pdfW, h: page.pdfH };
+  var d = pageDims(page);
+  return { w: d.w * 72 / 96, h: d.h * 72 / 96 };
+}
+function pageSizeLabel(page){
+  if(!page) return "";
+  var pt = pagePtSize(page);
+  var mmW = Math.round(pt.w * 25.4 / 72), mmH = Math.round(pt.h * 25.4 / 72);
+  var s = mmW + "\u00d7" + mmH + (lang === "ar" ? " مم" : "mm");
+  if(page.imgW && page.imgH) s += " \u00b7 " + page.imgW + "\u00d7" + page.imgH + "px";
+  return "\u2066" + s + "\u2069"; /* keep W\u00d7H order in RTL UI */
+}
 var COVERS = ["#2563eb","#7c3aed","#db2777","#dc2626","#ea580c","#16a34a","#0891b2","#334155","#92400e","#0f766e"];
 var PAPER_COLORS = ["#ffffff","#fdf6e3","#eef4ff","#f3f4f6","#1e2430","#111827"];
 var PALETTE = [
@@ -2062,7 +2102,7 @@ function applyZoom(){
 }
 function zoomFit(){
   var wrap = $("stageWrap");
-  zoom = Math.max(0.2, Math.min((wrap.clientWidth - 36) / PAGE_W, (wrap.clientHeight - 36) / PAGE_H, 1.35));
+  zoom = Math.max(0.2, Math.min((wrap.clientWidth - 36) / PAGE_W, (wrap.clientHeight - 36) / PAGE_H, PAGE_W >= PAGE_H ? 2 : 1.35));
   fitMode = true; applyZoom();
 }
 function setZoom(z, centerClient){
@@ -2122,9 +2162,11 @@ function renderThumbs(){
     var div = document.createElement("div");
     div.className = "thumb" + (idx === curPageIdx ? " current" : "");
     var c = document.createElement("canvas");
-    c.width = 224; c.height = 317; c.title = t("pageN")(idx+1);
+    var pd = pageDims(page);
+    c.width = 224; c.height = Math.max(40, Math.round(224 * pd.h / pd.w));
+    c.title = t("pageN")(idx+1) + " \u00b7 " + pageSizeLabel(page);
     var g = c.getContext("2d");
-    g.setTransform(224/PAGE_W, 0, 0, 224/PAGE_W, 0, 0);
+    g.setTransform(224/pd.w, 0, 0, 224/pd.w, 0, 0);
     drawPageTo(g, page, false);
     c.addEventListener("click", function(){ goPage(idx); });
     var num = document.createElement("div"); num.className = "thumb-num";
@@ -2182,7 +2224,11 @@ function addPage(){
   var nb = curNb(); if(!nb) return;
   pushHistory();
   var last = curPage();
-  nb.pages.splice(curPageIdx+1, 0, newPage(last ? last.template : nb.template, last ? last.paper : "#ffffff"));
+  var np = newPage(last && last.template !== "pdf" ? last.template : "blank",
+    last && !last.bgId ? last.paper : "#ffffff");
+  if(last && last.pw){ np.pw = last.pw; np.ph = last.ph;
+    np.pdfW = last.pdfW; np.pdfH = last.pdfH; }
+  nb.pages.splice(curPageIdx+1, 0, np);
   curPageIdx++; touch(nb); save();
   renderThumbs(); drawCurrent(); updatePageUI();
   toast(t("tPageNew"));
@@ -2282,7 +2328,12 @@ var ruler = { visible:false, x:PAGE_W/2, y:420, angle:-0.12, len:580, wid:72,
   unit:"cm", opacity:88, snapped:false };
 var rulerEdgeGlow = 0; /* -1 top edge, 1 bottom edge, 0 none */
 var RULER_MIN_LEN = 220, RULER_MAX_LEN = 760;
-function rulerPxCm(){ return PAGE_W / 21; } /* A4: 794 units = 21cm */
+function rulerPxCm(){
+  var p = (typeof curPage === "function") ? curPage() : null;
+  if(p && p.pdfW > 0) return PAGE_W / (p.pdfW * 2.54 / 72);
+  if(p && p.pw > 40) return PAGE_W / (p.pw * 2.54 / 96);
+  return PAGE_W / 21; /* A4: 794 units = 21cm */
+}
 function rulerDeg(){
   var d = ruler.angle * 180 / Math.PI;
   while(d > 180) d -= 360;
@@ -5418,7 +5469,27 @@ function ensureBg(id){
     delete bgLoading[id];
     if(!data) return;
     var im = new Image();
-    im.onload = function(){ bgCache[id] = im; drawCurrent(); scheduleThumbs(); };
+    im.onload = function(){
+      bgCache[id] = im;
+      /* legacy imports (pre native-size): an un-annotated PDF page
+         can safely adopt its image aspect; annotated pages keep A4
+         so existing ink stays aligned (re-import for native size) */
+      var changed = false;
+      state.notebooks.forEach(function(nb){
+        nb.pages.forEach(function(p){
+          if(p.bgId === id && !p.pw && !(p.items && p.items.length) &&
+             im.naturalWidth && im.naturalHeight){
+            var d = pdfLogicalDims(im.naturalWidth * 72 / 96,
+                                   im.naturalHeight * 72 / 96);
+            p.pw = d.w; p.ph = d.h;
+            p.imgW = im.naturalWidth; p.imgH = im.naturalHeight;
+            changed = true;
+          }
+        });
+      });
+      if(changed){ save(); if(curNbId){ renderThumbs(); updatePageUI(); } }
+      drawCurrent(); scheduleThumbs();
+    };
     im.src = data;
   }).catch(function(){ delete bgLoading[id]; });
 }
@@ -5664,7 +5735,7 @@ function buildTemplateGallery(container, selected, onPick, includeBoard){
       g.strokeStyle = "#dc2626";
       g.beginPath(); g.arc(112, 62, 24, 0, Math.PI * 2); g.stroke();
     } else {
-      g.setTransform(168 / PAGE_W, 0, 0, 168 / PAGE_W, 0, 0);
+      g.setTransform(168 / DEF_PAGE_W, 0, 0, 168 / DEF_PAGE_W, 0, 0);
       drawPaper(g, { template: tpl.id, paper: "#ffffff", items: [] });
     }
     var lbl = document.createElement("span");
@@ -5991,6 +6062,8 @@ addPage = function(){
     hideModal("tplModal");
     pushHistory();
     var page = newPage(id, cur && !cur.bgId ? cur.paper : "#ffffff");
+    if(cur && cur.pw){ page.pw = cur.pw; page.ph = cur.ph;
+      page.pdfW = cur.pdfW; page.pdfH = cur.pdfH; }
     nb.pages.splice(curPageIdx + 1, 0, page);
     curPageIdx++; touch(nb); save();
     renderThumbs(); drawCurrent(); updatePageUI();
@@ -6046,19 +6119,24 @@ function importPdf(file){
     var renderPage = function(n){
       return doc.getPage(n).then(function(page){
         if(pdfImportCancel) throw new Error("cancelled");
-        var vp1 = page.getViewport({ scale: 1 });
-        /* cap resolution for storage: ~1100px wide, ~1550px tall */
-        var scale = Math.min(1100 / vp1.width, 1550 / vp1.height);
-        scale = Math.max(0.4, Math.min(2.4, scale));
+        var vp1 = page.getViewport({ scale: 1 }); /* native size in points */
+        /* high-res render: ~2400px on the long edge, crisp when zoomed */
+        var scale = 2400 / Math.max(vp1.width, vp1.height);
+        scale = Math.max(0.5, Math.min(10, scale));
         var vp = page.getViewport({ scale: scale });
         var c = document.createElement("canvas");
         c.width = Math.round(vp.width); c.height = Math.round(vp.height);
         return page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise
           .then(function(){
-            var data = c.toDataURL("image/jpeg", 0.78);
+            var data = c.toDataURL("image/jpeg", 0.88);
             var bgId = uid();
+            var dims = pdfLogicalDims(vp1.width, vp1.height);
             var pg = { id: uid(), template: "pdf", paper: "#ffffff",
-              items: [], bgId: bgId, pdfText: "" };
+              items: [], bgId: bgId, pdfText: "",
+              pw: dims.w, ph: dims.h,
+              pdfW: Math.round(vp1.width * 100) / 100,
+              pdfH: Math.round(vp1.height * 100) / 100,
+              imgW: c.width, imgH: c.height };
             nb.pages.push(pg);
             /* seed cache so the page shows instantly */
             var im = new Image(); im.src = data; bgCache[bgId] = im;
@@ -8542,6 +8620,7 @@ function nbThumbDataUrl(nb){
   var page = nb.pages && nb.pages[0];
   var key = [nb.id, nb.updated, nb.cover, page ? page.template : "",
     page ? page.paper : "", page ? page.items.length : 0,
+    page && page.pw ? page.pw + "x" + page.ph : "",
     page && page.bgId ? page.bgId : "", lang,
     S().showChalkSignature === false ? "nosig" : "sig"].join("|");
   if(thumbCache[nb.id] && thumbCache[nb.id].key === key)
@@ -8602,15 +8681,17 @@ function nbThumbDataUrl(nb){
   } else if(nbHasPreview(nb)){
     coverBg();
     /* the note itself, standing on its cover */
-    var ph = H - 26, pw = ph * PAGE_W / PAGE_H;
-    var px = (W - pw) / 2, py = 13;
+    var pd0 = pageDims(page);
+    var pfit = Math.min((W - 36) / pd0.w, (H - 26) / pd0.h);
+    var pw = pd0.w * pfit, ph = pd0.h * pfit;
+    var px = (W - pw) / 2, py = (H - ph) / 2;
     g.save();
     g.shadowColor = "rgba(0,0,0,0.42)"; g.shadowBlur = 22; g.shadowOffsetY = 7;
     g.fillStyle = "#ffffff"; g.fillRect(px, py, pw, ph);
     g.restore();
     g.save();
     g.beginPath(); g.rect(px, py, pw, ph); g.clip();
-    var psc = pw / PAGE_W;
+    var psc = pw / pd0.w;
     g.setTransform(psc, 0, 0, psc, px, py);
     if(page.bgId && !(bgCache[page.bgId] && bgCache[page.bgId].naturalWidth)){
       ensureBg(page.bgId); needsRetry = true;
@@ -9404,6 +9485,150 @@ applyLanguage = function(){
   });
 })();
 
+</script>
+
+<script>
+"use strict";
+/* ============================================================
+   Native PDF page size: every page keeps its own dimensions.
+   PAGE_W/PAGE_H mirror the page being drawn/edited; the stage
+   canvas resizes to that page's aspect (fit = display scale
+   only, never stretch/crop/letterbox into A4).
+   ============================================================ */
+
+/* any page drawn anywhere (editor, thumbs, cover, export,
+   flashcards) renders in its own coordinate space */
+var prevDrawPageToV6 = drawPageTo;
+drawPageTo = function(ctx, page, withSelection){
+  return withPageDims(page, function(){
+    return prevDrawPageToV6(ctx, page, withSelection);
+  });
+};
+/* direct drawPaper calls (selection screenshot, print, gallery) */
+var prevDrawPaperV6 = drawPaper;
+drawPaper = function(ctx, page){
+  return withPageDims(page, function(){
+    var d = pageDims(page);
+    if(typeof TPL_STRUCTURED !== "undefined" && TPL_STRUCTURED[page.template] &&
+       (d.w !== DEF_PAGE_W || d.h !== DEF_PAGE_H)){
+      /* structured templates are designed on A4: fit whole, centered */
+      ctx.save();
+      ctx.fillStyle = page.paper || "#ffffff";
+      ctx.fillRect(0, 0, d.w, d.h);
+      var k = Math.min(d.w / DEF_PAGE_W, d.h / DEF_PAGE_H);
+      ctx.translate(d.w / 2, d.h / 2);
+      ctx.scale(k, k);
+      ctx.translate(-DEF_PAGE_W / 2, -DEF_PAGE_H / 2);
+      prevDrawPaperV6(ctx, page);
+      ctx.restore();
+      return;
+    }
+    prevDrawPaperV6(ctx, page);
+  });
+};
+
+/* editor stage follows the current page size */
+var v6Resizing = false;
+var prevDrawCurrentV6 = drawCurrent;
+drawCurrent = function(){
+  if(boardActive()){
+    PAGE_W = DEF_PAGE_W; PAGE_H = DEF_PAGE_H;
+  } else if(curPage()){
+    syncPageDims(curPage());
+    if(canvas && !v6Resizing &&
+       Math.abs((parseFloat(canvas.style.width) || 0) - PAGE_W * zoom) > 1){
+      v6Resizing = true;
+      try{ applyZoom(); } finally{ v6Resizing = false; }
+      return; /* applyZoom already redrew */
+    }
+  }
+  prevDrawCurrentV6();
+};
+var prevApplyZoomV6 = applyZoom;
+applyZoom = function(){
+  if(!boardActive() && curPage()) syncPageDims(curPage());
+  prevApplyZoomV6();
+};
+var prevZoomFitV6 = zoomFit;
+zoomFit = function(){
+  if(!boardActive() && curPage()) syncPageDims(curPage());
+  prevZoomFitV6();
+};
+
+/* page navigation: refit when in fit mode, else keep zoom and
+   just resize the stage to the new page aspect */
+var prevGoPageV6 = goPage;
+goPage = function(idx){
+  prevGoPageV6(idx);
+  if(boardActive() || !curPage()) return;
+  syncPageDims(curPage());
+  if(fitMode) zoomFit(); else applyZoom();
+  updatePageUI();
+};
+var prevOpenNotebookV6 = openNotebook;
+openNotebook = function(id, pageIdx){
+  prevOpenNotebookV6(id, pageIdx);
+  var nb = curNb(); if(!nb) return;
+  if(!boardActive() && curPage()){
+    syncPageDims(curPage());
+    if(!nb.ruler){ ruler.x = PAGE_W / 2; ruler.y = PAGE_H / 2; }
+    requestAnimationFrame(function(){
+      if(curNbId === id && !boardActive()) zoomFit();
+    });
+  }
+  updatePageUI();
+};
+
+/* subtle page size / resolution in the footer */
+var prevUpdatePageUIV6 = updatePageUI;
+updatePageUI = function(){
+  prevUpdatePageUIV6();
+  if(boardActive()) return;
+  var page = curPage(); if(!page) return;
+  var el = $("pageInd");
+  el.textContent = el.textContent + " \u00b7 " + pageSizeLabel(page);
+  el.title = pageSizeLabel(page);
+};
+
+/* export: PNG at ~2400px long edge, PDF pages at the original
+   point size of each page (mixed sizes preserved) */
+function v6PageCanvas(page){
+  var d = pageDims(page);
+  var scale = Math.max(1, Math.min(3, 2400 / Math.max(d.w, d.h)));
+  var c = document.createElement("canvas");
+  c.width = Math.round(d.w * scale); c.height = Math.round(d.h * scale);
+  var g = c.getContext("2d");
+  g.setTransform(scale, 0, 0, scale, 0, 0);
+  drawPageTo(g, page, false);
+  return c;
+}
+var prevExportPNGV6 = exportPNG;
+exportPNG = function(){
+  if(boardActive()){ prevExportPNGV6(); return; }
+  var nb = curNb(), page = curPage(); if(!nb || !page) return;
+  finishTextEdit(true);
+  waitBgs(nb).then(function(){
+    v6PageCanvas(page).toBlob(function(blob){
+      downloadBlob(blob, safeName(nb.title) + " - " +
+        t("pageN")(curPageIdx + 1) + ".png");
+      toast(t("tPng"));
+    }, "image/png");
+  });
+};
+var prevExportPDFV6 = exportPDF;
+exportPDF = function(){
+  if(boardActive()){ prevExportPDFV6(); return; }
+  var nb = curNb(); if(!nb) return;
+  finishTextEdit(true);
+  waitBgs(nb).then(function(){
+    var entries = nb.pages.map(function(page){
+      var pt = pagePtSize(page);
+      return { canvas: v6PageCanvas(page), wPt: pt.w, hPt: pt.h };
+    });
+    downloadBlob(jpegPdfBlob(entries), safeName(nb.title) + ".pdf");
+    toast(t("tPdfDone"));
+  });
+};
 </script>
 </body>
 
