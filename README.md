@@ -25,6 +25,9 @@
 - 🖱️ **Selection right-click menu** — Save as Screenshot, Copy, Delete, Move to another page, print selected region (Ctrl+C/X/V/D too)
 - 🖼️ **Real library thumbnails** — each notebook shows its actual first page, with pinning, Recent section, and sorting
 - 🖥️ **Presentation mode** — fullscreen, UI hidden, laser pointer ready
+- ✨ **Smart Draw** — automatically beautifies mouse handwriting live: removes jitter and broken curves, rounds harsh corners, keeps your handwriting's character (strength slider)
+- ↩️ **Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y** — 80-step undo/redo that works even with an Arabic keyboard layout
+- ✍️ **Black Board signature** — chalk "Eng. Marco Mourad" signature on the frameless smudged blackboard
 - 🌙 Calm dark interface with notebook tabs, grouped toolbar, and favorite pens bar
 - 🌐 **Arabic / English** UI toggle (RTL/LTR)
 - 🔒 **Private by design** — everything is stored locally on your device, no account, no cloud, no tracking

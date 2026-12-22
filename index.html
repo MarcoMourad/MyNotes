@@ -4,6 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
 <link rel="icon" href="data:," />
 <title>MyNotes</title>
 <style>
@@ -110,6 +113,9 @@ input,select,textarea{font:inherit;color:var(--ink)}
 #toolPanel h3{margin:0 0 4px;font-size:16px;font-weight:700}
 #toolPanel .sub{color:var(--float-muted);font-size:12px;margin:0 0 10px}
 #penPreview{width:100%;height:74px;display:block}
+.smart-preview{width:100%;height:64px;display:block;border-radius:12px;background:rgba(128,140,170,.13);margin-top:4px}
+.smart-labels{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--float-muted);margin-top:5px}
+.modal .smart-labels{color:var(--muted)}
 .pen-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px}
 .pen-type{background:transparent;border:1.5px solid transparent;border-radius:13px;color:var(--float-muted);
   padding:9px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;min-height:64px}
@@ -882,6 +888,7 @@ body.board-mode .ed-foot .page-ind,body.board-mode #btnPrevPage,body.board-mode 
   border:1px solid var(--line);border-radius:14px;padding:7px;box-shadow:var(--shadow);
   display:flex;flex-direction:column;gap:6px;align-items:stretch}
 #minimapCanvas{width:180px;height:120px;border-radius:9px;background:var(--panel2);cursor:pointer}
+body.chalk-board #minimap{left:14px;right:auto}
 #minimap .btn{justify-content:center;padding:6px 10px;font-size:12.5px}
 @media (max-width:760px){
   #minimapCanvas{width:128px;height:86px}
@@ -994,7 +1001,7 @@ ar:{
   helpTitle:"إزاي تستخدم MyNotes؟", gotIt:"تمام، فهمت",
   saved:"اتحفظ", saving:"بيتحفظ…", changes:"فيه تغييرات…",
   saveFail:"الحفظ مش شغال هنا — اعمل نسخة احتياطية", allSaved:"كل حاجة محفوظة على جهازك",
-  undo:"تراجع (Ctrl+Z)", redo:"إعادة (Ctrl+Y)", pages:"صفحات الكشكول",
+  undo:"تراجع (Ctrl+Z)", redo:"إعادة (Ctrl+Shift+Z / Ctrl+Y)", pages:"صفحات الكشكول",
   zoomIn:"تكبير", zoomOut:"تصغير", color:"الألوان",
   tool_pen:"قلم", tool_highlighter:"تظليل", tool_eraser:"ممحاة", tool_laser:"ليزر",
   tool_ruler:"مسطرة", tool_shape:"أشكال", tool_select:"تحديد", tool_text:"نص",
@@ -1008,6 +1015,9 @@ ar:{
   lineStyle:"نوع الخط", ls_solid:"متصل", ls_dashed:"متقطع", ls_dotted:"منقّط",
   penSize:"حجم القلم", tipSharpness:"حدة السن", pressureSens:"حساسية الضغط",
   stabilization:"تثبيت الخط", drawHold:"ارسم وثبّت (Draw & Hold)",
+  smartDraw:"Smart Draw / الرسم الذكي",
+  smartDrawHint:"بينعّم خط الماوس وبيصلّح الاهتزاز والزوايا الحادة وانت بترسم، وبيحافظ على شكل حروفك",
+  smartDrawStrength:"قوة Smart Draw", smartBefore:"قبل", smartAfter:"بعد",
   drawHoldHint:"خلّي الماوس ثابت لحظة في آخر الخط وهيتظبط مستقيم لوحده",
   sharp:"حاد", soft:"ناعم", max:"الأقصى",
   colors:"الألوان", recentColors:"آخر ألوان استخدمتها", customColor:"لون من اختيارك",
@@ -1059,6 +1069,7 @@ ar:{
   helpHtml:
     "<p><b>ده برنامجك الخاص</b> — كشاكيل من غير حد أقصى، أوفلاين بالكامل، وكل حاجة بتتحفظ تلقائيًا على جهازك.</p><ul>"+
     "<li><b>الماوس:</b> كليك <b>شمال + سحب</b> = رسم بالأداة الحالية. كليك <b>يمين + سحب</b> = مسح فوري بأي أداة. التحريك بـ<kbd>Space</kbd>+سحب أو الزر الأوسط أو أداة التحريك.</li>"+
+    "<li><b>Smart Draw / الرسم الذكي:</b> شغّال افتراضيًا بقوة 60% — بينعّم خط الماوس وبيصلّح الاهتزاز والمنحنيات المكسّرة والزوايا الحادة وانت بترسم، من غير ما يبوّظ شكل حروفك. تقدر تظبط قوته أو تقفله من لوحة القلم أو الإعدادات، وعند قوة عالية بيظبّط الخطوط المستقيمة والدواير القريبة من المظبوطة.</li>"+
     "<li><b>أنواع الأقلام:</b> دوس على القلم تفتح لوحته: قلم حبر، قلم جاف، فرشاة، رصاص، ماركر، خط عربي — وكل واحد خطه مختلف. وفيه خط متصل ومتقطع ومنقّط.</li>"+
     "<li><b>حساسية القلم:</b> من لوحة القلم أو الإعدادات: حدة السن، حساسية الضغط (مع الماوس سرعة إيدك بتغيّر سُمك الخط)، تثبيت الخط، و«ارسم وثبّت».</li>"+
     "<li><b>الألوان:</b> دوس على دايرة اللون — لوحة ألوان كاملة وآخر ألوان استخدمتها، وكل أداة فاكرة لونها.</li>"+
@@ -1069,7 +1080,7 @@ ar:{
     "<li><b>النصوص والصور:</b> أداة النص بتكتب عربي وإنجليزي في أي مكان، وأداة الصورة بتحط صورة من جهازك.</li>"+
     "<li><b>اللغة:</b> عربي / English من الزرار اللي فوق أو من الإعدادات.</li>"+
     "<li><b>التصدير والنسخ الاحتياطي:</b> PNG للصفحة، PDF للكشكول، و«نسخة احتياطية» من المكتبة كل فترة.</li></ul>"+
-    "<p>اختصارات: <kbd>P</kbd> قلم، <kbd>H</kbd> تظليل، <kbd>E</kbd> ممحاة، <kbd>X</kbd> ليزر، <kbd>U</kbd> مسطرة، <kbd>S</kbd> تحديد، <kbd>T</kbd> نص، <kbd>V</kbd> تحريك، <kbd>L</kbd> خط، <kbd>R</kbd> مستطيل، <kbd>C</kbd> دايرة، <kbd>A</kbd> سهم، <kbd>[</kbd><kbd>]</kbd> السُمك، <kbd>Ctrl+Z</kbd> تراجع، <kbd>Ctrl</kbd>+عجلة الماوس زوم، <kbd>Delete</kbd> حذف المحدد.</p>"
+    "<p>اختصارات: <kbd>P</kbd> قلم، <kbd>H</kbd> تظليل، <kbd>E</kbd> ممحاة، <kbd>X</kbd> ليزر، <kbd>U</kbd> مسطرة، <kbd>S</kbd> تحديد، <kbd>T</kbd> نص، <kbd>V</kbd> تحريك، <kbd>L</kbd> خط، <kbd>R</kbd> مستطيل، <kbd>C</kbd> دايرة، <kbd>A</kbd> سهم، <kbd>[</kbd><kbd>]</kbd> السُمك، <kbd>Ctrl+Z</kbd> تراجع، <kbd>Ctrl+Shift+Z</kbd> أو <kbd>Ctrl+Y</kbd> إعادة، <kbd>Ctrl</kbd>+عجلة الماوس زوم، <kbd>Delete</kbd> حذف المحدد.</p>"
 },
 en:{
   tagline:"Your private notebooks — offline, with no file limit",
@@ -1095,7 +1106,7 @@ en:{
   helpTitle:"How to use MyNotes", gotIt:"Got it",
   saved:"Saved", saving:"Saving…", changes:"Unsaved changes…",
   saveFail:"Saving is not working here — make a backup", allSaved:"Everything is saved on your device",
-  undo:"Undo (Ctrl+Z)", redo:"Redo (Ctrl+Y)", pages:"Notebook pages",
+  undo:"Undo (Ctrl+Z)", redo:"Redo (Ctrl+Shift+Z / Ctrl+Y)", pages:"Notebook pages",
   zoomIn:"Zoom in", zoomOut:"Zoom out", color:"Colors",
   tool_pen:"Pen", tool_highlighter:"Highlighter", tool_eraser:"Eraser", tool_laser:"Laser",
   tool_ruler:"Ruler", tool_shape:"Shapes", tool_select:"Select", tool_text:"Text",
@@ -1109,6 +1120,9 @@ en:{
   lineStyle:"Line style", ls_solid:"Solid", ls_dashed:"Dashed", ls_dotted:"Dotted",
   penSize:"Pen size", tipSharpness:"Tip Sharpness", pressureSens:"Pressure Sensitivity",
   stabilization:"Stroke Stabilization", drawHold:"Draw and Hold",
+  smartDraw:"Smart Draw",
+  smartDrawHint:"Smooths mouse handwriting live — fixes jitter, broken curves and harsh corners while keeping your letters' character",
+  smartDrawStrength:"Smart Draw strength", smartBefore:"Before", smartAfter:"After",
   drawHoldHint:"Hold still for a moment at the end of a line and it snaps straight",
   sharp:"Sharp", soft:"Soft", max:"Max",
   colors:"Colors", recentColors:"Recent colors", customColor:"Custom color",
@@ -1160,6 +1174,7 @@ en:{
   helpHtml:
     "<p><b>Your own private app</b> — unlimited notebooks, fully offline, everything auto-saved on your device.</p><ul>"+
     "<li><b>Mouse:</b> <b>Left click + drag</b> draws with the current tool. <b>Right click + drag</b> erases instantly with any tool. Pan with <kbd>Space</kbd>+drag, the middle button, or the Pan tool.</li>"+
+    "<li><b>Smart Draw:</b> on by default at 60% strength — it smooths mouse handwriting live, fixing jitter, broken curves and harsh corners without distorting your letters. Adjust its strength or turn it off in the pen panel or Settings; at high strength it also tidies near-straight lines and near-circles.</li>"+
     "<li><b>Pen types:</b> click the Pen to open its panel: Fountain, Ball, Brush, Pencil, Marker, Calligraphy — each draws differently. Solid, dashed and dotted line styles too.</li>"+
     "<li><b>Pen sensitivity:</b> in the pen panel or Settings — Tip Sharpness, Pressure Sensitivity (with a mouse, your hand speed changes line width), Stroke Stabilization, and Draw and Hold.</li>"+
     "<li><b>Colors:</b> click the color circle for the full palette and recent colors; every tool remembers its own color.</li>"+
@@ -1170,7 +1185,7 @@ en:{
     "<li><b>Text & images:</b> type Arabic or English anywhere, and drop images from your device onto the page.</li>"+
     "<li><b>Language:</b> Arabic / English from the button above or in Settings.</li>"+
     "<li><b>Export & backup:</b> PNG for a page, PDF for the notebook, and a Backup from the library every so often.</li></ul>"+
-    "<p>Shortcuts: <kbd>P</kbd> pen, <kbd>H</kbd> highlighter, <kbd>E</kbd> eraser, <kbd>X</kbd> laser, <kbd>U</kbd> ruler, <kbd>S</kbd> select, <kbd>T</kbd> text, <kbd>V</kbd> pan, <kbd>L</kbd> line, <kbd>R</kbd> rectangle, <kbd>C</kbd> circle, <kbd>A</kbd> arrow, <kbd>[</kbd><kbd>]</kbd> size, <kbd>Ctrl+Z</kbd> undo, <kbd>Ctrl</kbd>+wheel zoom, <kbd>Delete</kbd> delete selection.</p>"
+    "<p>Shortcuts: <kbd>P</kbd> pen, <kbd>H</kbd> highlighter, <kbd>E</kbd> eraser, <kbd>X</kbd> laser, <kbd>U</kbd> ruler, <kbd>S</kbd> select, <kbd>T</kbd> text, <kbd>V</kbd> pan, <kbd>L</kbd> line, <kbd>R</kbd> rectangle, <kbd>C</kbd> circle, <kbd>A</kbd> arrow, <kbd>[</kbd><kbd>]</kbd> size, <kbd>Ctrl+Z</kbd> undo, <kbd>Ctrl+Shift+Z</kbd> / <kbd>Ctrl+Y</kbd> redo, <kbd>Ctrl</kbd>+wheel zoom, <kbd>Delete</kbd> delete selection.</p>"
 }};
 var lang = "ar";
 function t(k){ var v = I18N[lang][k]; return v == null ? (I18N.en[k] || k) : v; }
@@ -1231,6 +1246,9 @@ function normalizeSettings(){
   if(s.pressureSens == null) s.pressureSens = 70;
   if(s.stabilization == null) s.stabilization = (s.smoothing == null ? 50 : s.smoothing * 10);
   if(s.drawHold == null) s.drawHold = true;
+  if(s.smartDraw == null) s.smartDraw = true;
+  if(s.smartDrawStrength == null) s.smartDrawStrength = 60;
+  s.smartDrawStrength = Math.max(0, Math.min(100, s.smartDrawStrength));
   if(s.fillMode !== "solid") s.fillMode = "none";
   if(!s.toolColors || typeof s.toolColors !== "object") s.toolColors = {};
   if(!Array.isArray(s.recentColors)) s.recentColors = [];
@@ -1560,6 +1578,216 @@ function taperFactor(it, idx, total){
   if(d >= taperPts) return 1;
   return minF + (1 - minF) * (d / taperPts);
 }
+
+/* SMART_DRAW_START */
+/* Smart Draw: beautify a raw mouse stroke. Pure function of the
+   captured points: dedupe -> even resample -> corner detection ->
+   Gaussian smoothing between corners -> Chaikin corner-cutting
+   (corners kept exact) -> gentle endpoint taper. Strength 0..1
+   controls passes/blend/cut. scale = screen px per page unit, so
+   spacing/thresholds feel the same at any zoom. At strength >= .8
+   and only on finalize, near-straight lines straighten and
+   near-circles round out (conservative, partial blend). */
+function sdLerpPt(a, b, f){
+  return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f,
+    p: (a.p == null ? 0.5 : a.p) + ((b.p == null ? 0.5 : b.p) -
+        (a.p == null ? 0.5 : a.p)) * f,
+    w: (a.w == null ? 1 : a.w) + ((b.w == null ? 1 : b.w) -
+        (a.w == null ? 1 : a.w)) * f };
+}
+function sdResample(pts, spacing){
+  var out = [pts[0]], acc = 0, prev = pts[0];
+  for(var i = 1; i < pts.length; i++){
+    var cur = pts[i], seg = Math.hypot(cur.x - prev.x, cur.y - prev.y);
+    while(acc + seg >= spacing && seg > 0){
+      var f = (spacing - acc) / seg;
+      var np = sdLerpPt(prev, cur, f);
+      out.push(np);
+      prev = np; seg = Math.hypot(cur.x - prev.x, cur.y - prev.y); acc = 0;
+    }
+    acc += seg; prev = cur;
+  }
+  var last = pts[pts.length - 1];
+  if(Math.hypot(last.x - out[out.length-1].x, last.y - out[out.length-1].y) > spacing * 0.35)
+    out.push(last);
+  else out[out.length - 1] = last;
+  return out;
+}
+function beautifyPoints(raw, strength, scale, finalize){
+  if(!raw || raw.length < 4 || strength <= 0)
+    return (raw || []).map(function(pt){ return sdLerpPt(pt, pt, 0); });
+  scale = scale || 1;
+  var pts = [raw[0]];
+  for(var i = 1; i < raw.length; i++){
+    var d0 = Math.hypot(raw[i].x - pts[pts.length-1].x,
+                        raw[i].y - pts[pts.length-1].y);
+    if(d0 >= 0.7 / scale || i === raw.length - 1) pts.push(raw[i]);
+  }
+  if(pts.length < 4) return pts.map(function(pt){ return sdLerpPt(pt, pt, 0); });
+  var total = 0;
+  for(i = 1; i < pts.length; i++)
+    total += Math.hypot(pts[i].x - pts[i-1].x, pts[i].y - pts[i-1].y);
+  if(total * scale < 14) return pts.map(function(pt){ return sdLerpPt(pt, pt, 0); });
+
+  /* high-strength assists, finalize only */
+  if(finalize && strength >= 0.8){
+    var a0 = pts[0], b0 = pts[pts.length - 1];
+    var chord = Math.hypot(b0.x - a0.x, b0.y - a0.y);
+    var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9, maxDev = 0;
+    pts.forEach(function(pt){
+      minX = Math.min(minX, pt.x); maxX = Math.max(maxX, pt.x);
+      minY = Math.min(minY, pt.y); maxY = Math.max(maxY, pt.y);
+      if(chord > 0){
+        var dev = Math.abs((b0.y - a0.y) * pt.x - (b0.x - a0.x) * pt.y +
+          b0.x * a0.y - b0.y * a0.x) / chord;
+        if(dev > maxDev) maxDev = dev;
+      }
+    });
+    var bw = maxX - minX, bh = maxY - minY;
+    if(chord * scale > 95 && maxDev * scale < Math.max(2.6, chord * scale * 0.013) &&
+       chord > 0.86 * total){
+      var nSeg = Math.max(8, Math.min(80, Math.round(chord * scale / 6)));
+      var line = [];
+      for(i = 0; i <= nSeg; i++) line.push(sdLerpPt(a0, b0, i / nSeg));
+      return line;
+    }
+    if(bw * scale > 62 && bh * scale > 62 &&
+       bw / bh > 0.55 && bw / bh < 1.8 &&
+       Math.hypot(b0.x - a0.x, b0.y - a0.y) < 0.2 * Math.max(bw, bh)){
+      var cx = 0, cy = 0;
+      pts.forEach(function(pt){ cx += pt.x; cy += pt.y; });
+      cx /= pts.length; cy /= pts.length;
+      var mx = 0, my = 0;
+      pts.forEach(function(pt){ mx += Math.abs(pt.x - cx); my += Math.abs(pt.y - cy); });
+      var rx = mx / pts.length / 0.6366, ry = my / pts.length / 0.6366;
+      var mean = 0, vals = [];
+      pts.forEach(function(pt){
+        var v = Math.pow((pt.x - cx) / rx, 2) + Math.pow((pt.y - cy) / ry, 2);
+        vals.push(v); mean += v;
+      });
+      mean /= vals.length;
+      var sd = 0;
+      vals.forEach(function(v){ sd += (v - mean) * (v - mean); });
+      sd = Math.sqrt(sd / vals.length);
+      if(mean > 0.72 && mean < 1.3 && sd < 0.34){
+        var area = 0;
+        for(i = 1; i < pts.length; i++)
+          area += (pts[i].x - cx) * (pts[i-1].y - cy) -
+                  (pts[i-1].x - cx) * (pts[i].y - cy);
+        var dir = area >= 0 ? -1 : 1;
+        var startAng = Math.atan2((a0.y - cy) / ry, (a0.x - cx) / rx);
+        var nP = Math.max(48, Math.min(160, pts.length * 2));
+        var ell = [];
+        for(i = 0; i <= nP; i++){
+          var ang = startAng + dir * (i / nP) * Math.PI * 2;
+          var ep = { x: cx + rx * Math.cos(ang), y: cy + ry * Math.sin(ang),
+                     p: a0.p, w: a0.w };
+          var src = pts[Math.min(pts.length - 1,
+                      Math.round(i / nP * (pts.length - 1)))];
+          ell.push(sdLerpPt(src, ep, 0.82));
+        }
+        return ell;
+      }
+    }
+  }
+
+  var spacing = Math.max(3.1 / scale, total / 620);
+  var rs = sdResample(pts, spacing);
+  if(rs.length < 4) return rs;
+
+  /* intentional sharp corners: strong turn over ~2 samples */
+  var corner = rs.map(function(){ return false; });
+  var turns = rs.map(function(){ return 0; });
+  for(i = 3; i < rs.length - 3; i++){
+    var v1x = rs[i].x - rs[i-3].x, v1y = rs[i].y - rs[i-3].y;
+    var v2x = rs[i+3].x - rs[i].x, v2y = rs[i+3].y - rs[i].y;
+    var m1 = Math.hypot(v1x, v1y), m2 = Math.hypot(v2x, v2y);
+    if(m1 < 0.01 || m2 < 0.01) continue;
+    var cos = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (m1 * m2)));
+    turns[i] = Math.acos(cos);
+  }
+  var thresh = 1.3 - strength * 0.26; /* ~60-74 degrees */
+  for(i = 3; i < rs.length - 3; i++){
+    if(turns[i] > thresh && turns[i] >= turns[i-1] && turns[i] >= turns[i+1])
+      corner[i] = true;
+  }
+
+  /* Gaussian smoothing, corners + endpoints anchored */
+  var passes = strength < 0.34 ? 1 : strength < 0.72 ? 2 : 3;
+  var blend = 0.34 + strength * 0.58;
+  var cur = rs;
+  for(var pass = 0; pass < passes; pass++){
+    var next = cur.map(function(pt){ return sdLerpPt(pt, pt, 0); });
+    for(i = 1; i < cur.length - 1; i++){
+      if(corner[i]) continue;
+      var p0 = cur[Math.max(0, i - 2)], p1 = cur[i - 1], p2 = cur[i],
+          p3 = cur[i + 1], p4 = cur[Math.min(cur.length - 1, i + 2)];
+      var gx = (p0.x + 2 * p1.x + 3 * p2.x + 2 * p3.x + p4.x) / 9;
+      var gy = (p0.y + 2 * p1.y + 3 * p2.y + 2 * p3.y + p4.y) / 9;
+      var gw = ((p0.w || 1) + 2 * (p1.w || 1) + 3 * (p2.w || 1) +
+                2 * (p3.w || 1) + (p4.w || 1)) / 9;
+      var b = (corner[i-1] || corner[i+1]) ? blend * 0.45 : blend;
+      next[i] = { x: p2.x + (gx - p2.x) * b, y: p2.y + (gy - p2.y) * b,
+                  p: p2.p, w: (p2.w || 1) + (gw - (p2.w || 1)) * b };
+    }
+    cur = next;
+  }
+
+  /* Chaikin corner-cutting; corner points stay exact */
+  var cut = 0.1 + strength * 0.19;
+  var out = [cur[0]];
+  for(i = 0; i < cur.length - 1; i++){
+    var A = cur[i], B = cur[i + 1];
+    var q = corner[i] ? sdLerpPt(A, A, 0) : sdLerpPt(A, B, cut);
+    var r = corner[i + 1] ? sdLerpPt(B, B, 0) : sdLerpPt(A, B, 1 - cut);
+    if(corner[i]) q._c = true;
+    if(corner[i + 1]) r._c = true;
+    [q, r].forEach(function(pt){
+      var last = out[out.length - 1];
+      if(Math.hypot(pt.x - last.x, pt.y - last.y) > 0.01 / scale) out.push(pt);
+    });
+  }
+  var endPt = cur[cur.length - 1];
+  if(Math.hypot(endPt.x - out[out.length-1].x,
+                endPt.y - out[out.length-1].y) > 0.01 / scale)
+    out.push(sdLerpPt(endPt, endPt, 0));
+  else out[out.length - 1] = sdLerpPt(endPt, endPt, 0);
+
+  /* final even resample (keeps point count sane), corners exact */
+  var fin = [out[0]], segStart = 0;
+  for(i = 1; i <= out.length; i++){
+    if(i === out.length || out[i]._c){
+      var seg = out.slice(segStart, i + (i < out.length ? 1 : 0));
+      if(seg.length > 2){
+        var rsSeg = sdResample(seg, Math.max(3.6 / scale, total / 520));
+        for(var j = 1; j < rsSeg.length; j++) fin.push(rsSeg[j]);
+      } else if(i < out.length) fin.push(out[i]);
+      segStart = i;
+    }
+  }
+  out = fin;
+  out.forEach(function(pt){ delete pt._c; });
+
+  /* gentle endpoint taper (width only) */
+  var taperN = Math.min(7, Math.floor(out.length * 0.12));
+  for(i = 0; i < taperN; i++){
+    var f = 0.74 + 0.26 * (i / Math.max(1, taperN));
+    out[i].w = (out[i].w || 1) * f;
+    out[out.length - 1 - i].w = (out[out.length - 1 - i].w || 1) * f;
+  }
+  return out;
+}
+function smartDrawOn(){ return S().smartDraw !== false &&
+  (S().smartDrawStrength || 0) > 0; }
+function refreshSmartStroke(d, finalize){
+  if(!d || !d.item || !d.rawPoints || d.snapped) return;
+  if(!smartDrawOn()){ d.item.points = d.rawPoints; return; }
+  var scale = (typeof boardActive === "function" && boardActive())
+    ? boardView.s : zoom;
+  d.item.points = beautifyPoints(d.rawPoints,
+    (S().smartDrawStrength || 60) / 100, scale, !!finalize);
+}
+/* SMART_DRAW_END */
 function drawStroke(ctx, it){
   var pts = it.points; if(!pts.length) return;
   ctx.save();
@@ -1959,24 +2187,79 @@ function addPage(){
   renderThumbs(); drawCurrent(); updatePageUI();
   toast(t("tPageNew"));
 }
-function pushHistory(){
-  var nb = curNb(); if(!nb) return;
-  undoStack.push(JSON.stringify({ pages: nb.pages, idx: curPageIdx }));
-  if(undoStack.length > 60) undoStack.shift();
-  redoStack = []; updateUndoBtns();
+/* Undo/redo history: snapshots of the current notebook's pages
+   (plus a second notebook when an action touches one, e.g. moving a
+   selection to another notebook). 80 steps deep. */
+var HISTORY_LIMIT = 80;
+function nbById(id){
+  for(var i = 0; i < state.notebooks.length; i++)
+    if(state.notebooks[i].id === id) return state.notebooks[i];
+  return null;
 }
+function historyBooks(books){
+  return books.map(function(b){
+    var nb = nbById(b.id);
+    return nb ? { id: nb.id, pages: nb.pages, template: nb.template } : b;
+  });
+}
+function historySnapshot(extraNb){
+  var nb = curNb(); if(!nb) return null;
+  var books = [nb];
+  if(extraNb && extraNb !== nb) books.push(extraNb);
+  return JSON.stringify({ v: 2, idx: curPageIdx, books: historyBooks(books) });
+}
+function commitHistory(snap){
+  if(!snap) return false;
+  undoStack.push(snap);
+  while(undoStack.length > HISTORY_LIMIT) undoStack.shift();
+  redoStack = []; updateUndoBtns();
+  return true;
+}
+function pushHistory(extraNb){ return commitHistory(historySnapshot(extraNb)); }
 function applyHistory(from, to){
-  var nb = curNb(); if(!nb || !from.length) return;
-  to.push(JSON.stringify({ pages: nb.pages, idx: curPageIdx }));
-  var snap = JSON.parse(from.pop());
-  nb.pages = snap.pages;
-  curPageIdx = Math.max(0, Math.min(snap.idx, nb.pages.length-1));
-  selectedIds = {}; selBox = null;
-  touch(nb); save(); renderThumbs(); drawCurrent(); updatePageUI(); updateUndoBtns(); updateSelUI();
+  var nb = curNb(); if(!nb || !from.length) return false;
+  if(drag) return false; /* never swap pages mid-drag */
+  if(typeof editingText !== "undefined" && editingText) finishTextEdit(true);
+  var snap = null, books = null;
+  while(from.length){
+    snap = JSON.parse(from[from.length - 1]);
+    books = snap.books || [{ id: nb.id, pages: snap.pages, template: nb.template }];
+    /* skip no-op entries (a click that changed nothing) so one
+       Ctrl+Z always produces a visible step back */
+    if(JSON.stringify(historyBooks(books)) === JSON.stringify(books)){ from.pop(); continue; }
+    break;
+  }
+  if(!from.length){ updateUndoBtns(); return false; }
+  from.pop();
+  to.push(JSON.stringify({ v: 2, idx: curPageIdx, books: historyBooks(books) }));
+  while(to.length > HISTORY_LIMIT) to.shift();
+  books.forEach(function(b){
+    var target = nbById(b.id);
+    if(target){
+      target.pages = b.pages;
+      if(b.template !== undefined) target.template = b.template;
+      touch(target);
+    }
+  });
+  curPageIdx = Math.max(0, Math.min(snap.idx || 0, nb.pages.length - 1));
+  if(S().tabPages && curNbId) S().tabPages[curNbId] = curPageIdx;
+  selectedIds = {}; selBox = null; previewItem = null;
+  if(typeof thumbCache !== "undefined" && curNbId) delete thumbCache[curNbId];
+  save(); renderThumbs(); drawCurrent();
+  if(typeof drawOverlay === "function") drawOverlay();
+  updatePageUI(); updateUndoBtns(); updateSelUI();
+  return true;
 }
 function updateUndoBtns(){
   $("btnUndo").disabled = !undoStack.length;
   $("btnRedo").disabled = !redoStack.length;
+  document.querySelectorAll("#toolWheel [data-wheel-action]").forEach(function(b){
+    var act = b.getAttribute("data-wheel-action");
+    if(act === "undo" || act === "redo"){
+      b.disabled = act === "undo" ? !undoStack.length : !redoStack.length;
+      b.style.opacity = b.disabled ? "0.32" : "";
+    }
+  });
 }
 function afterEdit(){ touch(curNb()); save(); drawCurrent(); scheduleThumbs(); }
 function selectedItems(){
@@ -2579,11 +2862,9 @@ function eraseAt(p){
   return changed;
 }
 function startErase(e, p){
-  drag = { kind:"erase", pointerId:e.pointerId, pushed:false, last:p };
-  if(curPage().items.some(function(it){ return hitItem(it, p, S().eraserSize/2); })){
-    pushHistory(); drag.pushed = true;
-  }
-  if(eraseAt(p)) drawCurrent();
+  drag = { kind:"erase", pointerId:e.pointerId, pushed:false,
+    histSnap:historySnapshot(), last:p };
+  if(eraseAt(p)){ commitHistory(drag.histSnap); drag.pushed = true; drawCurrent(); }
   updateBrushCursorSize();
 }
 function eraseAlong(from, to){
@@ -2594,6 +2875,7 @@ function eraseAlong(from, to){
     if(eraseAt(p)) changed = true;
   }
   if(changed) drawCurrent();
+  return changed;
 }
 function startPan(e){
   var wrap = $("stageWrap");
@@ -2670,7 +2952,8 @@ function onPointerDown(e){
       tip: S().tipSharpness,
       points:[ strokePoint(e, startP, null, null) ] };
     page.items.push(it);
-    drag = { kind:"stroke", item:it, start:startP, smooth:{x:startP.x, y:startP.y},
+    drag = { kind:"stroke", item:it, rawPoints:it.points.slice(),
+      start:startP, smooth:{x:startP.x, y:startP.y},
       lastRaw:startP, lastTime:performance.now(), snapLine:snapLine,
       delayBuf:[], delayTimer:null,
       pointerId:e.pointerId, holdTimer:null, holdAnchor:startP, snapped:false };
@@ -2687,8 +2970,8 @@ function onPointerDown(e){
     var sel = selectedItems();
     var inside = sel.some(function(it){ return hitItem(it, p, 6); });
     if(sel.length && inside){
-      pushHistory();
-      drag = { kind:"move", last:p, pointerId:e.pointerId, moved:false };
+      drag = { kind:"move", last:p, pointerId:e.pointerId, moved:false,
+        histSnap:historySnapshot(), pushed:false };
     } else {
       selectedIds = {}; updateSelUI();
       drag = { kind:"box", start:p, pointerId:e.pointerId };
@@ -2761,19 +3044,22 @@ function perfectShape(it, start){
 function processStrokeEntry(d, entry){
   if(d.snapped) return;
   if(entry.shift){
-    var first = d.item.points[0];
-    d.item.points = [ first, strokePoint(entry.ev, entry.raw, first, d.lastTime) ];
+    var first = (d.rawPoints || d.item.points)[0];
+    d.rawPoints = [ first, strokePoint(entry.ev, entry.raw, first, d.lastTime) ];
+    d.item.points = d.rawPoints;
     d.smooth = { x:entry.raw.x, y:entry.raw.y };
     d.lastRaw = entry.raw; d.lastTime = performance.now();
     return;
   }
-  var stab = S().stabilization / 100; /* 0..1 */
+  /* Smart Draw cleans up afterwards, so ease stabilization off to
+     avoid double lag while drawing */
+  var stab = S().stabilization / 100 * (smartDrawOn() ? 0.55 : 1);
   var k = 1 - stab * 0.88;
   d.smooth.x += (entry.raw.x - d.smooth.x) * k;
   d.smooth.y += (entry.raw.y - d.smooth.y) * k;
   var sp = { x:d.smooth.x, y:d.smooth.y };
   if(d.snapLine) sp = projectOnLine(sp, d.snapLine);
-  var pts = d.item.points, last = pts[pts.length-1];
+  var pts = d.rawPoints || d.item.points, last = pts[pts.length-1];
   if(Math.hypot(sp.x-last.x, sp.y-last.y) >= 1.6){
     pts.push(strokePoint(entry.ev, sp, d.lastRaw, d.lastTime));
     d.lastRaw = sp; d.lastTime = performance.now();
@@ -2789,7 +3075,7 @@ function flushStrokeBuffer(d, all){
     processStrokeEntry(d, d.delayBuf.shift());
     did = true;
   }
-  if(did) drawCurrent();
+  if(did){ refreshSmartStroke(d, false); drawCurrent(); }
 }
 function handleStrokeMove(e, p){
   var d = drag;
@@ -2813,6 +3099,7 @@ function handleStrokeMove(e, p){
   var delay = S().writingDelay || 0;
   if(delay <= 0){
     entries.forEach(function(entry){ processStrokeEntry(d, entry); });
+    refreshSmartStroke(d, false);
     drawCurrent();
     return;
   }
@@ -2879,12 +3166,9 @@ function onPointerMove(e){
     drawOverlay();
   }
   else if(drag.kind === "erase"){
-    if(!drag.pushed){
-      if(curPage().items.some(function(it){ return hitItem(it, p, S().eraserSize/2); })){
-        pushHistory(); drag.pushed = true;
-      }
+    if(eraseAlong(drag.last, p) && !drag.pushed){
+      commitHistory(drag.histSnap); drag.pushed = true;
     }
-    eraseAlong(drag.last, p);
     drag.last = p;
   }
   else if(drag.kind === "stroke"){
@@ -2904,6 +3188,7 @@ function onPointerMove(e){
   else if(drag.kind === "move"){
     var mdx = p.x - drag.last.x, mdy = p.y - drag.last.y;
     if(mdx || mdy){
+      if(!drag.pushed){ commitHistory(drag.histSnap); drag.pushed = true; }
       selectedItems().forEach(function(it){ moveItem(it, mdx, mdy); });
       drag.last = p; drag.moved = true; drawCurrent();
     }
@@ -2919,9 +3204,11 @@ function onPointerUp(e){
     if(!e.shiftKey && !drag.snapped){
       var p = clampPage(pagePos(e));
       if(drag.snapLine) p = projectOnLine(p, drag.snapLine);
-      var pts = drag.item.points, last = pts[pts.length-1];
+      var raw = drag.rawPoints || drag.item.points;
+      var last = raw[raw.length-1];
       if(Math.hypot(p.x-last.x, p.y-last.y) > 2)
-        pts.push({ x:p.x, y:p.y, p:last.p, w:last.w });
+        raw.push({ x:p.x, y:p.y, p:last.p, w:last.w });
+      refreshSmartStroke(drag, true);
     }
     afterEdit();
   }
@@ -2956,10 +3243,10 @@ function onPointerUp(e){
 }
 
 /* ---------------- text editor ---------------- */
-var editingText = null, editingIsNew = false, editingOrig = null;
+var editingText = null, editingIsNew = false, editingOrig = null, editingOrigW = 0;
 function startTextEdit(it, isNew){
   finishTextEdit(true);
-  editingText = it; editingIsNew = !!isNew; editingOrig = it.text;
+  editingText = it; editingIsNew = !!isNew; editingOrig = it.text; editingOrigW = it.w;
   var ta = $("textEditor");
   ta.hidden = false;
   ta.value = it.text;
@@ -2978,7 +3265,8 @@ function finishTextEdit(commit){
   if(!editingText){ ta.hidden = true; return; }
   var it = editingText, page = curPage();
   if(commit){
-    if(!editingIsNew && ta.value !== editingOrig) pushHistory();
+    if(!editingIsNew && (ta.value !== editingOrig ||
+        Math.abs(Math.max(120, ta.offsetWidth / zoom) - editingOrigW) > 2)) pushHistory();
     it.text = ta.value;
     it.w = Math.max(120, ta.offsetWidth / zoom);
     if(!it.text.trim() && page){
@@ -2991,14 +3279,14 @@ function finishTextEdit(commit){
   drawCurrent();
 }
 function deleteSelected(){
-  var page = curNb() && curPage(); if(!page) return;
+  var page = curNb() && curPage(); if(!page || !selectedItems().length) return;
   pushHistory();
   page.items = page.items.filter(function(it){ return !selectedIds[it.id]; });
   selectedIds = {}; updateSelUI(); afterEdit();
   toast(t("tSelDeleted"));
 }
 function duplicateSelected(){
-  var page = curPage(); if(!page) return;
+  var page = curPage(); if(!page || !selectedItems().length) return;
   pushHistory();
   var news = {};
   selectedItems().forEach(function(it){
@@ -3094,7 +3382,7 @@ function setColor(c){
   var rec = S().recentColors.filter(function(x){ return x !== c; });
   rec.unshift(c); S().recentColors = rec.slice(0, 12);
   var sel = selectedItems();
-  if(sel.length){
+  if(sel.some(function(it){ return it.type !== "image" && it.color !== c; })){
     pushHistory();
     sel.forEach(function(it){ if(it.type !== "image") it.color = c; });
     afterEdit();
@@ -3182,6 +3470,43 @@ function drawPenPreview(cv){
     color: isDarkPaper(inkColor) ? "#f4f5fa" : inkColor,
     size: Math.max(2, strokeSize), lineStyle: S().lineStyle, tip: S().tipSharpness, points: pts });
 }
+
+function drawSmartPreview(cv){
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var w = cv.clientWidth || 308, h = 64;
+  cv.width = w * dpr; cv.height = h * dpr;
+  var ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  /* jittery sample: wavy line, a sharp V, more wave */
+  var raw = [];
+  for(var i = 0; i <= 72; i++){
+    var f = i / 72, x = 16 + f * (w - 32), y;
+    if(f < 0.42) y = h/2 + Math.sin(f * Math.PI * 4.4) * 13;
+    else if(f < 0.56) y = h/2 - 13 + (f - 0.42) / 0.14 * 27;
+    else if(f < 0.68) y = h/2 + 14 - (f - 0.56) / 0.12 * 27;
+    else y = h/2 + Math.sin((f - 0.68) * Math.PI * 5.2) * 12;
+    y += Math.sin(i * 12.9898) * 3.1 + ((i % 2) ? 1.7 : -1.7);
+    raw.push({ x:x, y:y, p:0.5, w:1 });
+  }
+  function trace(pts, color, width, alpha, dash){
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.globalAlpha = alpha;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if(dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    pts.forEach(function(pt, j){
+      if(j === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+  trace(raw, "#f43f5e", 1.6, 0.55, [4, 3]);
+  var after = smartDrawOn()
+    ? beautifyPoints(raw, (S().smartDrawStrength || 60) / 100, 1, true)
+    : raw;
+  trace(after, "#3b82f6", 2.6, smartDrawOn() ? 0.95 : 0.35, null);
+}
 function penSettingsControls(container, refreshPreview){
   var sect = document.createElement("div"); sect.className = "panel-sect";
   /* size presets + slider */
@@ -3221,6 +3546,27 @@ function penSettingsControls(container, refreshPreview){
     S().drawHold = on; save();
   }));
   container.appendChild(sect2);
+
+  var sect3 = document.createElement("div"); sect3.className = "panel-sect";
+  var smartCv = document.createElement("canvas");
+  smartCv.className = "smart-preview";
+  sect3.appendChild(switchRow("smartDraw", "smartDrawHint",
+    S().smartDraw !== false, function(on){
+      S().smartDraw = on; save(); drawSmartPreview(smartCv);
+    }));
+  sect3.appendChild(sliderRow("smartDrawStrength",
+    S().smartDrawStrength == null ? 60 : S().smartDrawStrength,
+    0, 100, 1, "%", function(v){
+      S().smartDrawStrength = v; save(); drawSmartPreview(smartCv);
+    }, "0%", "100%"));
+  sect3.appendChild(smartCv);
+  var smartLbls = document.createElement("div");
+  smartLbls.className = "smart-labels";
+  smartLbls.innerHTML = "<span>" + esc(t("smartBefore")) + "</span><span>" +
+    esc(t("smartAfter")) + "</span>";
+  sect3.appendChild(smartLbls);
+  container.appendChild(sect3);
+  requestAnimationFrame(function(){ drawSmartPreview(smartCv); });
 }
 /* laser controls shared by the laser panel and Settings:
    color (red/green/blue/purple), smoothness, thickness, fade */
@@ -3753,20 +4099,70 @@ function isTypingTarget(e){
   var tg = e.target;
   return tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable);
 }
+/* True only where the browser's own text undo/copy/paste must win:
+   text-like inputs, textareas and contentEditable. Sliders, selects,
+   checkboxes and buttons do NOT block app shortcuts. */
+function isTextEditingTarget(e){
+  var tg = e.target;
+  if(!tg) return false;
+  if(tg.isContentEditable || tg.tagName === "TEXTAREA") return true;
+  if(tg.tagName !== "INPUT") return false;
+  return ["text","search","password","email","url","tel","number",
+    "date","time","datetime-local","month","week",""].indexOf(
+    (tg.type || "text").toLowerCase()) >= 0;
+}
+/* Physical key letter via e.code, so shortcuts keep working when the
+   Windows keyboard layout is Arabic (Ctrl+Z then reports e.key="ئ").
+   Falls back to e.key for synthetic/older events without a code. */
+function keyLetter(e){
+  if(e.code && /^Key[A-Z]$/.test(e.code)) return e.code.slice(3).toLowerCase();
+  var k = (e.key || "").toLowerCase();
+  return k.length === 1 ? k : "";
+}
+function anyModalOpenNow(){
+  return Array.prototype.some.call(document.querySelectorAll(".modal-back"),
+    function(m){ return !m.hidden; });
+}
 function onKeyDown(e){
-  if(e.key === " " && !isTypingTarget(e) && curNbId){
+  var mod = e.ctrlKey || e.metaKey;
+  var k = keyLetter(e);
+  /* Ctrl+S saves the app even from inside a text field (never the
+     browser's save-page dialog); Ctrl+Shift+S is selection screenshot */
+  if(mod && k === "s" && !e.shiftKey){
+    e.preventDefault(); saveNow(); toast(t("tSavedAll")); return;
+  }
+  /* native text undo/redo/copy/paste inside real text fields */
+  if(isTextEditingTarget(e)) return;
+  if(mod && (k === "z" || k === "y")){
+    if(!curNbId || anyModalOpenNow()) return;
+    e.preventDefault(); e.stopPropagation();
+    if(k === "y" || e.shiftKey) applyHistory(redoStack, undoStack);
+    else applyHistory(undoStack, redoStack);
+    return;
+  }
+  if(mod && curNbId && !anyModalOpenNow() &&
+     (e.code === "Equal" || e.code === "NumpadAdd" || e.key === "=" || e.key === "+")){
+    e.preventDefault(); setZoom(zoom * 1.2); return;
+  }
+  if(mod && curNbId && !anyModalOpenNow() &&
+     (e.code === "Minus" || e.code === "NumpadSubtract" || e.key === "-")){
+    e.preventDefault(); setZoom(zoom / 1.2); return;
+  }
+  if(mod && curNbId && !anyModalOpenNow() &&
+     (e.code === "Digit0" || e.code === "Numpad0" || e.key === "0")){
+    e.preventDefault(); zoomFit(); return;
+  }
+  if(mod || e.altKey) return;
+  if(e.key === "Escape"){
+    closePanel();
+    selectedIds = {}; updateSelUI(); drawCurrent();
+    document.querySelectorAll(".modal-back").forEach(function(m){ m.hidden = true; });
+    return;
+  }
+  if(isTypingTarget(e) || anyModalOpenNow() || !curNbId) return;
+  if((e.code === "Space" || e.key === " ") && curNbId){
     spaceDown = true; if(canvas) canvas.style.cursor = "grab"; e.preventDefault(); return;
   }
-  if(isTypingTarget(e)) return;
-  var mod = e.ctrlKey || e.metaKey;
-  if(mod && e.key.toLowerCase() === "z" && !e.shiftKey){ e.preventDefault(); applyHistory(undoStack, redoStack); return; }
-  if(mod && (e.key.toLowerCase() === "y" || (e.key.toLowerCase() === "z" && e.shiftKey))){ e.preventDefault(); applyHistory(redoStack, undoStack); return; }
-  if(mod && e.key.toLowerCase() === "s"){ e.preventDefault(); saveNow(); toast(t("tSavedAll")); return; }
-  if(mod && (e.key === "=" || e.key === "+")){ e.preventDefault(); setZoom(zoom * 1.2); return; }
-  if(mod && e.key === "-"){ e.preventDefault(); setZoom(zoom / 1.2); return; }
-  if(mod && e.key === "0"){ e.preventDefault(); zoomFit(); return; }
-  if(!curNbId) return;
-  var k = e.key.toLowerCase();
   if(k === "p") setTool("pen");
   else if(k === "h") setTool("highlighter");
   else if(k === "e") setTool("eraser");
@@ -3784,13 +4180,8 @@ function onKeyDown(e){
   else if(e.key === "Delete" || e.key === "Backspace"){
     if(selectedItems().length){ e.preventDefault(); deleteSelected(); }
   }
-  else if(e.key === "["){ strokeSize = Math.max(1, strokeSize - 1); S().size = strokeSize; updateSizeUI(); updateBrushCursorSize(); save(); }
-  else if(e.key === "]"){ strokeSize = Math.min(24, strokeSize + 1); S().size = strokeSize; updateSizeUI(); updateBrushCursorSize(); save(); }
-  else if(e.key === "Escape"){
-    closePanel();
-    selectedIds = {}; updateSelUI(); drawCurrent();
-    document.querySelectorAll(".modal-back").forEach(function(m){ m.hidden = true; });
-  }
+  else if(e.code === "BracketLeft" || e.key === "["){ strokeSize = Math.max(1, strokeSize - 1); S().size = strokeSize; updateSizeUI(); updateBrushCursorSize(); save(); }
+  else if(e.code === "BracketRight" || e.key === "]"){ strokeSize = Math.min(24, strokeSize + 1); S().size = strokeSize; updateSizeUI(); updateBrushCursorSize(); save(); }
 }
 
 /* ---------------- wiring + load ---------------- */
@@ -3903,7 +4294,7 @@ function wireEvents(){
     textFontSize = parseInt(this.value, 10);
     S().textFontSize = textFontSize; save();
     var sel = selectedItems().filter(function(it){ return it.type === "text"; });
-    if(sel.length){
+    if(sel.some(function(it){ return it.fontSize !== textFontSize; })){
       pushHistory();
       sel.forEach(function(it){ it.fontSize = textFontSize; });
       afterEdit();
@@ -3921,7 +4312,7 @@ function wireEvents(){
   });
   document.addEventListener("keydown", onKeyDown);
   document.addEventListener("keyup", function(e){
-    if(e.key === " "){ spaceDown = false; updateBrushCursorSize(); }
+    if(e.code === "Space" || e.key === " "){ spaceDown = false; updateBrushCursorSize(); }
   });
   window.addEventListener("resize", function(){ if(curNbId && fitMode) zoomFit(); });
   window.addEventListener("beforeunload", function(){
@@ -4405,6 +4796,7 @@ function buildWheel(){
         (badge ? '<span class="wheel-badge">' + esc(badge) + "</span>" : "");
       b.title = wheelActionLabel(id);
       b.setAttribute("aria-label", wheelActionLabel(id));
+      b.setAttribute("data-wheel-action", id);
       var pressTimer = null, suppress = false;
       b.addEventListener("pointerdown", function(e){
         if(e.button !== 0) return;
@@ -4470,6 +4862,7 @@ function buildWheel(){
     disc.addEventListener("pointerup", onUp);
     disc.addEventListener("pointercancel", onUp);
   });
+  updateUndoBtns();
 }
 function toggleWheelCollapsed(force){
   var w = S().wheel;
@@ -4709,7 +5102,8 @@ $("btnColor").addEventListener("pointerdown", function(){
 }, true);
 $("toolWheel").addEventListener("pointerdown", function(e){ e.stopPropagation(); });
 document.addEventListener("keydown", function(e){
-  if(e.key !== "`" || isTypingTarget(e) || !curNbId) return;
+  if((e.code !== "Backquote" && e.key !== "`") || e.ctrlKey || e.metaKey ||
+     isTextEditingTarget(e) || anyModalOpenNow() || !curNbId) return;
   e.preventDefault();
   if(!S().wheel.visible){ S().wheel.visible = true; toggleWheelCollapsed(false); }
   else toggleWheelCollapsed();
@@ -6520,6 +6914,7 @@ function enterBoard(){
 }
 function exitBoard(){
   document.body.classList.remove("board-mode");
+  document.body.classList.remove("chalk-board");
   $("minimap").hidden = true;
 }
 </script>
@@ -7063,18 +7458,22 @@ Object.assign(I18N.ar, {
   mouseHint:"شمال + سحب = رسم • يمين + سحب = مسح • يمين كليك = قائمة • Ctrl+V = لصق صورة",
   pageNumbers:"أرقام الصفحات", pageNumbersHint:"رقم صغير تحت كل صفحة، وبيظهر في التصدير كمان",
   libSort:"ترتيب المكتبة", sortRecent:"الأخيرة", sortName:"بالاسم", sortCreated:"تاريخ الإنشاء",
-  v5Settings:"المكتبة والعرض"
+  v5Settings:"المكتبة والعرض",
+  chalkSignature:"توقيع السبورة السودا",
+  chalkSignatureHint:"«Eng. Marco Mourad» مكتوب بالطباشير تحت يمين السبورة السودا والبلاك بورد"
 });
 Object.assign(I18N.en, {
   tplBlackboard:"Black board (chalk)", tplBoardBlack:"Infinite black board",
   mouseHint:"Left + drag = draw • Right + drag = erase • Right-click = menu • Ctrl+V = paste image",
   pageNumbers:"Page numbers", pageNumbersHint:"A small number on every page, included in exports",
   libSort:"Library order", sortRecent:"Recent", sortName:"Name", sortCreated:"Date created",
-  v5Settings:"Library & display"
+  v5Settings:"Library & display",
+  chalkSignature:"Black board signature",
+  chalkSignatureHint:"“Eng. Marco Mourad” in chalk at the bottom-right of the black board"
 });
 I18N.ar.helpHtml = I18N.ar.helpHtml.replace("</ul>",
   "<li><b>لصق اسكرين شوت:</b> خد اسكرين شوت ودوس <kbd>Ctrl+V</kbd> وانت بترسم — الصورة هتنزل على الصفحة أو البورد، اسحبها وكبّرها من أركان التحديد. وينفع تلصق نص كمان، أو تسحب صورة/PDF وتسيبها على الصفحة أو المكتبة.</li>"+
-  "<li><b>السبورة السودا:</b> من قوالب الكشكول الجديد أو «شكل الورقة» — سبورة طباشير بإطار خشب، والقلم بيتحول أبيض طباشيري لوحده. وفيه بلاك بورد لا نهائي كمان.</li>"+
+  "<li><b>السبورة السودا:</b> من قوالب الكشكول الجديد أو «شكل الورقة» — سبورة سودا بمسحات طباشير وتوقيعك تحت يمين، والقلم بيتحول أبيض طباشيري لوحده. وفيه بلاك بورد لا نهائي كمان.</li>"+
   "<li><b>الوايت بورد:</b> المسطرة شغالة عليه دلوقتي (مكانها بيتحفظ لكل بورد)، وشكل البورد بيتغير من «شكل الورقة»: أبيض، سبورة سودا، مسطر، مربعات، نقط، غامق، ألوان.</li>"+
   "<li><b>قائمة التحديد:</b> حدّد بأداة التحديد (أو <kbd>Alt</kbd>+سحب للاسو حر)، وبعدين كليك يمين قصير على التحديد: حفظ كاسكرين شوت PNG، نسخ، طباعة الجزء ده، حذف، نقل لصفحة تانية، تكرار، تقديم/تأخير. وكليك يمين + سحب لسه بيمسح زي ما هو.</li>"+
   "<li><b>المكتبة:</b> ثمبنايل كل كشكول هو شكل صفحته الحقيقي، وتقدر تثبّت المهم 📌 وترتب بالأخيرة/الاسم/الإنشاء، وكليك يمين على أي كشكول بيفتح قائمته.</li>"+
@@ -7082,15 +7481,15 @@ I18N.ar.helpHtml = I18N.ar.helpHtml.replace("</ul>",
   .replace("</p>", " <kbd>Ctrl+C/X/V</kbd> نسخ/قص/لصق التحديد بين الصفحات، <kbd>Ctrl+D</kbd> تكرار، <kbd>Ctrl+A</kbd> تحديد الكل، <kbd>Z</kbd> زوم على التحديد، <kbd>Ctrl+E</kbd> تصدير الصفحة PNG، <kbd>?</kbd> المساعدة.</p>");
 I18N.en.helpHtml = I18N.en.helpHtml.replace("</ul>",
   "<li><b>Paste a screenshot:</b> take a screenshot and press <kbd>Ctrl+V</kbd> while drawing — it lands on the page/board; drag it and resize from the selection corners. Plain text pastes too, and you can drag &amp; drop images/PDFs onto the page or library.</li>"+
-  "<li><b>Black board:</b> from the new-notebook templates or Paper style — a chalkboard with a wooden frame; the pen turns chalk-white automatically. There is an infinite black board too.</li>"+
+  "<li><b>Black board:</b> from the new-notebook templates or Paper style — a near-black chalkboard with chalk-dust smudges and your chalk signature bottom-right; the pen turns chalk-white automatically. There is an infinite black board too.</li>"+
   "<li><b>Whiteboard:</b> the ruler now works on it (its place is saved per board), and its style changes from Paper style: white, black board, lined, grid, dotted, dark, colors.</li>"+
   "<li><b>Selection menu:</b> select with the Select tool (or <kbd>Alt</kbd>+drag for a free lasso), then short right-click the selection: Save as screenshot PNG, Copy, Print this part, Delete, Move to another page, Duplicate, Bring to front / Send to back. Right-click + drag still erases.</li>"+
   "<li><b>Library:</b> every notebook thumbnail is its real first page; pin favorites 📌, sort by recent/name/created, and right-click any notebook for its menu.</li>"+
   "<li><b>Presentation:</b> the Present button or <kbd>F</kbd> hides all chrome and arms the laser; <kbd>Esc</kbd> exits.</li></ul>")
   .replace("</p>", " <kbd>Ctrl+C/X/V</kbd> copy/cut/paste selection across pages, <kbd>Ctrl+D</kbd> duplicate, <kbd>Ctrl+A</kbd> select all, <kbd>Z</kbd> zoom to selection, <kbd>Ctrl+E</kbd> export page PNG, <kbd>?</kbd> help.</p>");
 
-var CHALK_PAPER = "#1f2f28";
-["#1f2f28","#fef9c3","#dbeafe","#fce7f3","#dcfce7","#0f172a"].forEach(function(c){
+var CHALK_PAPER = "#0b0b0b";
+["#0b0b0b","#fef9c3","#dbeafe","#fce7f3","#dcfce7","#0f172a"].forEach(function(c){
   if(PAPER_COLORS.indexOf(c) < 0) PAPER_COLORS.push(c);
 });
 if(!TPL_LIST.some(function(x){ return x.id === "blackboard"; }))
@@ -7115,6 +7514,7 @@ function normalizeV5(){
   var s = state.settings || (state.settings = {});
   if(["recent","name","created"].indexOf(s.libSort) < 0) s.libSort = "recent";
   if(s.showPageNumbers == null) s.showPageNumbers = false;
+  if(s.showChalkSignature == null) s.showChalkSignature = true;
   state.notebooks.forEach(function(nb){
     if(nb.pinned == null) nb.pinned = false;
     if(nb.lastOpened == null) nb.lastOpened = nb.updated || nb.created || 0;
@@ -7124,118 +7524,226 @@ var prevApplySettingsV5 = applySettingsToVars;
 applySettingsToVars = function(){ prevApplySettingsV5(); normalizeV5(); };
 
 /* ---------- chalkboard + board-style backgrounds ---------- */
-var chalkTile = null;
+var CHALK_SIGNATURE = "Eng. Marco Mourad";
+var chalkTile = null, chalkSigCache = {};
+function chalkRng(seed){
+  var a = seed >>> 0;
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+/* Seamless chalk-dust tile, generated once and cached: cloudy
+   patches, erased streaks, scratches and speckle, every element
+   drawn wrapped at +-tile offsets so it tiles with no seams. */
 function getChalkTile(){
   if(chalkTile) return chalkTile;
-  var c = document.createElement("canvas"); c.width = c.height = 256;
+  var T = 512;
+  var c = document.createElement("canvas"); c.width = c.height = T;
   var g = c.getContext("2d");
-  var seed = 1234567;
-  function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
-  for(var i = 0; i < 5200; i++){
-    var a = rnd() * 0.09;
-    g.fillStyle = rnd() > 0.42 ? "rgba(255,255,255," + a + ")" : "rgba(0,0,0," + (a + 0.03) + ")";
-    g.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 1.6, 1 + rnd() * 1.6);
+  var rnd = chalkRng(987654321);
+  function wrapped(fn){
+    for(var dx = -T; dx <= T; dx += T)
+      for(var dy = -T; dy <= T; dy += T) fn(dx, dy);
   }
-  for(var j = 0; j < 14; j++){ /* chalk dust streaks */
-    g.save();
-    g.translate(rnd() * 256, rnd() * 256); g.rotate(rnd() * Math.PI);
-    g.fillStyle = "rgba(255,255,255," + (0.006 + rnd() * 0.016) + ")";
-    g.beginPath(); g.ellipse(0, 0, 30 + rnd() * 70, 6 + rnd() * 12, 0, 0, Math.PI * 2); g.fill();
-    g.restore();
+  var i, cx, cy, r, a;
+  for(i = 0; i < 46; i++){ /* cloudy chalk patches */
+    cx = rnd() * T; cy = rnd() * T; r = 60 + rnd() * 200;
+    a = 0.007 + rnd() * 0.026;
+    var dark = rnd() < 0.3;
+    (function(cx, cy, r, a, dark){
+      wrapped(function(dx, dy){
+        var rg = g.createRadialGradient(cx + dx, cy + dy, 0, cx + dx, cy + dy, r);
+        rg.addColorStop(0, dark ? "rgba(0,0,0," + a + ")"
+                                 : "rgba(232,238,240," + a + ")");
+        rg.addColorStop(1, "rgba(232,238,240,0)");
+        g.fillStyle = rg;
+        g.fillRect(cx + dx - r, cy + dy - r, r * 2, r * 2);
+      });
+    })(cx, cy, r, a, dark);
+  }
+  for(i = 0; i < 22; i++){ /* erased-chalk streaks, mostly horizontal */
+    cx = rnd() * T; cy = rnd() * T;
+    var len = 70 + rnd() * 230, wid = 5 + rnd() * 17;
+    var ang = (rnd() - 0.5) * 0.4 + (rnd() < 0.18 ? Math.PI / 2 : 0);
+    a = 0.008 + rnd() * 0.024;
+    (function(cx, cy, len, wid, ang, a){
+      wrapped(function(dx, dy){
+        g.save();
+        g.translate(cx + dx, cy + dy); g.rotate(ang); g.scale(1, wid / len);
+        var rg = g.createRadialGradient(0, 0, 0, 0, 0, len);
+        rg.addColorStop(0, "rgba(235,240,242," + a + ")");
+        rg.addColorStop(1, "rgba(235,240,242,0)");
+        g.fillStyle = rg;
+        g.beginPath(); g.arc(0, 0, len, 0, Math.PI * 2); g.fill();
+        g.restore();
+      });
+    })(cx, cy, len, wid, ang, a);
+  }
+  g.lineCap = "round";
+  for(i = 0; i < 80; i++){ /* faint scratches */
+    var x = rnd() * T, y = rnd() * T, l = 24 + rnd() * 150;
+    var sa = (rnd() - 0.5) * 0.5 + (rnd() < 0.3 ? Math.PI / 2 : 0);
+    a = 0.01 + rnd() * 0.032;
+    g.strokeStyle = "rgba(238,242,244," + a + ")";
+    g.lineWidth = 0.7 + rnd() * 0.9;
+    (function(x, y, l, sa){
+      wrapped(function(dx, dy){
+        g.beginPath();
+        g.moveTo(x + dx, y + dy);
+        g.lineTo(x + dx + Math.cos(sa) * l, y + dy + Math.sin(sa) * l);
+        g.stroke();
+      });
+    })(x, y, l, sa);
+  }
+  for(i = 0; i < 6500; i++){ /* chalk speckle */
+    var sx = rnd() * T, sy = rnd() * T, sz = 0.6 + rnd() * 1.3;
+    a = rnd() * 0.11;
+    g.fillStyle = rnd() > 0.3 ? "rgba(255,255,255," + a + ")"
+                              : "rgba(0,0,0," + (a + 0.04) + ")";
+    (function(sx, sy, sz){
+      wrapped(function(dx, dy){ g.fillRect(sx + dx, sy + dy, sz, sz); });
+    })(sx, sy, sz);
   }
   chalkTile = c;
   return c;
 }
-function fillChalk(ctx, x, y, w, h, ox, oy){
-  var grad = ctx.createRadialGradient(x + w/2, y + h*0.42, Math.min(w,h)*0.2,
-    x + w/2, y + h/2, Math.max(w,h)*0.78);
-  grad.addColorStop(0, "#2a4036");
-  grad.addColorStop(0.55, "#22362d");
-  grad.addColorStop(1, "#16241e");
-  ctx.fillStyle = grad;
-  ctx.fillRect(x, y, w, h);
+/* Large soft smudges anchored to world coordinates (deterministic
+   per 640-unit cell), so the infinite board pans over a used-board
+   surface that never visibly repeats. */
+function drawChalkSmudges(ctx, x, y, w, h, ox, oy, scale){
+  var cell = 640;
+  var wx0 = -(ox || 0) / scale, wy0 = -(oy || 0) / scale;
+  var wx1 = (w - (ox || 0)) / scale, wy1 = (h - (oy || 0)) / scale;
+  var ix0 = Math.floor(wx0 / cell) - 1, ix1 = Math.floor(wx1 / cell) + 1;
+  var iy0 = Math.floor(wy0 / cell) - 1, iy1 = Math.floor(wy1 / cell) + 1;
+  if((ix1 - ix0) * (iy1 - iy0) > 160) return; /* extreme zoom-out: tile only */
   ctx.save();
   ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  var pat = ctx.createPattern(getChalkTile(), "repeat");
-  ctx.translate(x + ((ox || 0) % 256), y + ((oy || 0) % 256));
-  ctx.fillStyle = pat;
-  ctx.fillRect(-256, -256, w + 512, h + 512);
-  ctx.restore();
-  /* erased-chalk smudges */
-  ctx.save();
-  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  [[0.24,0.3,0.34],[0.72,0.62,0.42],[0.5,0.85,0.3],[0.85,0.18,0.26]].forEach(function(s){
-    var r = Math.max(w, h) * s[2] * 0.5;
-    var rg = ctx.createRadialGradient(x + w*s[0], y + h*s[1], 0, x + w*s[0], y + h*s[1], r);
-    rg.addColorStop(0, "rgba(235,242,238,0.075)");
-    rg.addColorStop(1, "rgba(235,242,238,0)");
-    ctx.fillStyle = rg;
-    ctx.fillRect(x + w*s[0] - r, y + h*s[1] - r, r*2, r*2);
-  });
-  ctx.restore();
-}
-function drawWoodFrame(ctx, x, y, w, h, fw){
-  ctx.save();
-  function wood(x0, y0, w0, h0, horiz){
-    var gr = horiz ? ctx.createLinearGradient(0, y0, 0, y0 + h0)
-                   : ctx.createLinearGradient(x0, 0, x0 + w0, 0);
-    gr.addColorStop(0, "#8a5a33"); gr.addColorStop(0.35, "#6f4525");
-    gr.addColorStop(0.7, "#7d512c"); gr.addColorStop(1, "#54331a");
-    ctx.fillStyle = gr; ctx.fillRect(x0, y0, w0, h0);
-    ctx.strokeStyle = "rgba(40,22,8,0.35)"; ctx.lineWidth = 1;
-    for(var i = 1; i < 4; i++){
-      ctx.beginPath();
-      if(horiz){ var yy = y0 + h0*i/4 + Math.sin(i*7 + x0)*1.4;
-        ctx.moveTo(x0, yy); ctx.bezierCurveTo(x0+w0*0.3, yy+2, x0+w0*0.7, yy-2, x0+w0, yy); }
-      else { var xx = x0 + w0*i/4 + Math.sin(i*7 + y0)*1.4;
-        ctx.moveTo(xx, y0); ctx.bezierCurveTo(xx+2, y0+h0*0.3, xx-2, y0+h0*0.7, xx, y0+h0); }
-      ctx.stroke();
+  ctx.translate(x + (ox || 0), y + (oy || 0));
+  ctx.scale(scale, scale);
+  for(var ix = ix0; ix <= ix1; ix++){
+    for(var iy = iy0; iy <= iy1; iy++){
+      var rnd = chalkRng((Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^
+                          0x9e3779b9) >>> 0);
+      var n, cx, cy, r, a, rg;
+      for(n = 0; n < 3; n++){ /* cloudy patches */
+        cx = ix * cell + rnd() * cell; cy = iy * cell + rnd() * cell;
+        r = 150 + rnd() * 310; a = 0.009 + rnd() * 0.03;
+        var dark = rnd() < 0.25;
+        rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        rg.addColorStop(0, dark ? "rgba(0,0,0," + a + ")"
+                                 : "rgba(230,236,238," + a + ")");
+        rg.addColorStop(1, "rgba(230,236,238,0)");
+        ctx.fillStyle = rg;
+        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      }
+      for(n = 0; n < 2; n++){ /* long erased streaks */
+        cx = ix * cell + rnd() * cell; cy = iy * cell + rnd() * cell;
+        var len = 190 + rnd() * 430, wid = 9 + rnd() * 28;
+        var ang = (rnd() - 0.5) * 0.14;
+        a = 0.007 + rnd() * 0.022;
+        ctx.save();
+        ctx.translate(cx, cy); ctx.rotate(ang); ctx.scale(1, wid / len);
+        rg = ctx.createRadialGradient(0, 0, 0, 0, 0, len);
+        rg.addColorStop(0, "rgba(235,240,242," + a + ")");
+        rg.addColorStop(1, "rgba(235,240,242,0)");
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.arc(0, 0, len, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      if(rnd() < 0.4){ /* ghost of erased writing: faint dash rows */
+        var gx = ix * cell + 60 + rnd() * 260, gy = iy * cell + 70 + rnd() * 380;
+        ctx.fillStyle = "rgba(235,240,242,0.015)";
+        for(var row = 0; row < 4; row++){
+          var dx2 = gx;
+          while(dx2 < gx + 240 + rnd() * 130){
+            var dw = 14 + rnd() * 42;
+            ctx.fillRect(dx2, gy + row * 30, dw, 7);
+            dx2 += dw + 9 + rnd() * 16;
+          }
+        }
+      }
     }
   }
-  wood(x, y, w, fw, true);
-  wood(x, y + h - fw, w, fw, true);
-  wood(x, y + fw, fw, h - fw*2, false);
-  wood(x + w - fw, y + fw, fw, h - fw*2, false);
-  ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = 2;
-  ctx.strokeRect(x + fw, y + fw, w - fw*2, h - fw*2);
-  ctx.strokeStyle = "rgba(255,220,170,0.28)"; ctx.lineWidth = 1.4;
-  ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-  /* miter joints */
-  ctx.strokeStyle = "rgba(35,19,7,0.6)"; ctx.lineWidth = 1.6;
-  [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]].forEach(function(cn){
-    ctx.beginPath(); ctx.moveTo(cn[0], cn[1]);
-    ctx.lineTo(cn[0] + cn[2]*fw, cn[1] + cn[3]*fw); ctx.stroke();
-  });
   ctx.restore();
 }
-function drawChalkPage(ctx, page){
+function fillChalk(ctx, x, y, w, h, ox, oy, scale){
+  scale = scale || 1;
+  var grad = ctx.createRadialGradient(x + w/2, y + h*0.42, Math.min(w,h)*0.18,
+    x + w/2, y + h/2, Math.max(w,h)*0.8);
+  grad.addColorStop(0, "#111111");
+  grad.addColorStop(0.55, "#0b0b0b");
+  grad.addColorStop(1, "#060606");
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, y, w, h);
+  var T = 512, m = T * scale;
   ctx.save();
-  fillChalk(ctx, 0, 0, PAGE_W, PAGE_H, 0, 0);
-  drawWoodFrame(ctx, 0, 0, PAGE_W, PAGE_H, 20);
-  /* chalk tray with chalk sticks + eraser */
-  var tw = 300, tx = (PAGE_W - tw) / 2, ty = PAGE_H - 34;
-  ctx.fillStyle = "#5d3b1f";
-  ctx.beginPath();
-  if(ctx.roundRect) ctx.roundRect(tx, ty, tw, 13, 5); else ctx.rect(tx, ty, tw, 13);
-  ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillRect(tx, ty, tw, 3);
-  function chalkStick(cx, cy, len, col, ang){
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(-len/2, -3.4, len, 6.8, 3.4); else ctx.rect(-len/2, -3.4, len, 6.8);
-    ctx.fill();
-    ctx.fillStyle = "rgba(0,0,0,0.14)"; ctx.fillRect(-len/2, 1.2, len, 2.2);
-    ctx.restore();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.translate(x + (((ox || 0) % m) + m) % m, y + (((oy || 0) % m) + m) % m);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = ctx.createPattern(getChalkTile(), "repeat");
+  ctx.fillRect(-T, -T, w / scale + T * 2, h / scale + T * 2);
+  ctx.restore();
+  drawChalkSmudges(ctx, x, y, w, h, ox, oy, scale);
+}
+/* Chalk signature, rendered once per size to an offscreen canvas
+   with speckled holes so it reads as real chalk, not print. */
+function chalkSignatureCanvas(size){
+  var key = Math.round(size * 2);
+  if(chalkSigCache[key]) return chalkSigCache[key];
+  var font = "600 " + size + "px Caveat,'Ink Free','Segoe Print'," +
+    "'Bradley Hand ITC','Comic Sans MS',cursive";
+  var c = document.createElement("canvas");
+  var g = c.getContext("2d");
+  g.font = font;
+  var pad = size * 0.4;
+  c.width = Math.ceil(g.measureText(CHALK_SIGNATURE).width + pad * 2);
+  c.height = Math.ceil(size * 1.75);
+  g = c.getContext("2d");
+  g.font = font;
+  g.textAlign = "left"; g.textBaseline = "middle";
+  g.shadowColor = "rgba(255,255,255,0.35)";
+  g.shadowBlur = size * 0.07;
+  g.fillStyle = "rgba(248,250,252,0.94)";
+  g.fillText(CHALK_SIGNATURE, pad, c.height / 2 + size * 0.05);
+  g.shadowBlur = 0;
+  g.globalAlpha = 0.28;
+  g.fillText(CHALK_SIGNATURE, pad + 0.7, c.height / 2 + size * 0.05 - 0.5);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = "destination-out";
+  var rnd = chalkRng(424242);
+  var dots = Math.round(900 * size / 30);
+  for(var i = 0; i < dots; i++){
+    g.fillStyle = "rgba(0,0,0," + (0.25 + rnd() * 0.6) + ")";
+    var sz = (0.5 + rnd() * 1.2) * size / 30;
+    g.fillRect(rnd() * c.width, rnd() * c.height, sz, sz);
   }
-  chalkStick(tx + 62, ty - 3, 74, "#f4f6f2", -0.05);
-  chalkStick(tx + 138, ty - 3, 58, "#f9d976", 0.04);
-  chalkStick(tx + 196, ty - 3, 64, "#f4a7c3", -0.03);
-  ctx.save(); ctx.translate(tx + 256, ty - 7); ctx.rotate(0.03);
-  ctx.fillStyle = "#7a4a26"; ctx.fillRect(-27, -8, 54, 11);
-  ctx.fillStyle = "#3c3f46"; ctx.fillRect(-27, 3, 54, 6);
+  chalkSigCache[key] = c;
+  return c;
+}
+function drawChalkSignature(ctx, right, bottom, size){
+  if(S().showChalkSignature === false) return;
+  var c = chalkSignatureCanvas(size);
+  ctx.save();
+  ctx.translate(right, bottom);
+  ctx.rotate(-0.012);
+  ctx.globalAlpha = 0.92;
+  ctx.drawImage(c, -c.width, -c.height);
   ctx.restore();
-  ctx.restore();
+}
+if(document.fonts && document.fonts.load){
+  document.fonts.load("600 30px Caveat").then(function(){
+    chalkSigCache = {};
+    if(curNbId) drawCurrent();
+  }).catch(function(){});
+}
+function drawChalkPage(ctx, page){
+  /* edge to edge, no frame */
+  fillChalk(ctx, 0, 0, PAGE_W, PAGE_H, 0, 0, 1);
+  drawChalkSignature(ctx, PAGE_W - 34, PAGE_H - 24, 31);
 }
 var prevDrawPaperV5 = drawPaper;
 drawPaper = function(ctx, page){
@@ -7276,7 +7784,8 @@ drawPageTo = function(ctx, page, withSelection){
       ctx.font = "700 17px \"Segoe UI\",Tahoma,Arial,sans-serif";
       var label = String(idx + 1);
       var tw2 = ctx.measureText(label).width + 22;
-      var px = PAGE_W - tw2 - 26, py = PAGE_H - 46;
+      var px = PAGE_W - tw2 - 26,
+        py = PAGE_H - (isChalkPage(page) && S().showChalkSignature !== false ? 98 : 46);
       ctx.fillStyle = dark ? "rgba(255,255,255,0.16)" : "rgba(37,55,95,0.10)";
       ctx.beginPath();
       if(ctx.roundRect) ctx.roundRect(px, py, tw2, 28, 14); else ctx.rect(px, py, tw2, 28);
@@ -7294,7 +7803,7 @@ function boardStyleOf(page){ return (page && page.template) || "board"; }
 function drawBoardPattern(ctx, page, x0, y0, w, h, scale, ox, oy){
   /* screen-space pattern for the board viewport */
   var tpl = boardStyleOf(page);
-  if(tpl === "blackboard"){ fillChalk(ctx, x0, y0, w, h, ox, oy); return; }
+  if(tpl === "blackboard"){ fillChalk(ctx, x0, y0, w, h, ox, oy, scale); return; }
   ctx.fillStyle = page.paper || "#fbfcfe";
   ctx.fillRect(x0, y0, w, h);
   if(tpl === "blank") return;
@@ -7327,7 +7836,7 @@ function drawBoardPattern(ctx, page, x0, y0, w, h, scale, ox, oy){
 function drawRegionBg(ctx, page, bb){
   /* world-space background for an exported board region */
   var tpl = boardStyleOf(page);
-  if(tpl === "blackboard"){ fillChalk(ctx, bb.x, bb.y, bb.w, bb.h, -bb.x, -bb.y); return; }
+  if(tpl === "blackboard"){ fillChalk(ctx, bb.x, bb.y, bb.w, bb.h, -bb.x, -bb.y, 1); return; }
   ctx.fillStyle = page.paper || "#fbfcfe";
   ctx.fillRect(bb.x, bb.y, bb.w, bb.h);
   if(tpl === "blank") return;
@@ -7363,7 +7872,6 @@ drawBoard = function(){
   });
   ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawBoardPattern(ctx2d, page, 0, 0, W, H, boardView.s, boardView.ox, boardView.oy);
-  if(isChalkPage(page)) drawWoodFrame(ctx2d, 0, 0, W, H, 16);
   ctx2d.setTransform(dpr * boardView.s, 0, 0, dpr * boardView.s,
     dpr * boardView.ox, dpr * boardView.oy);
   var old = v5RenderPage; v5RenderPage = page;
@@ -7379,6 +7887,12 @@ drawBoard = function(){
   });
   if(selBox) ctx2d.strokeRect(selBox.x, selBox.y, selBox.w, selBox.h);
   ctx2d.restore();
+  document.body.classList.toggle("chalk-board", isChalkPage(page));
+  if(isChalkPage(page)){
+    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawChalkSignature(ctx2d, W - 26, H - 18,
+      Math.max(23, Math.min(31, W * 0.026)));
+  }
   zoom = boardView.s;
   $("zoomLabel").textContent = Math.round(boardView.s * 100) + "%";
   drawMinimap();
@@ -7713,7 +8227,7 @@ function moveSelectionTo(targetNb, targetIdx){
   if(!items.length || !page) return;
   var targetPage = targetNb.pages[targetIdx];
   if(!targetPage) return;
-  pushHistory();
+  pushHistory(targetNb);
   var moving = moveSelMode === "copy" ? clone(items) : items.slice();
   if(moveSelMode === "copy") moving.forEach(function(it){ it.id = uid(); });
   else page.items = page.items.filter(function(it){ return !selectedIds[it.id]; });
@@ -7894,7 +8408,7 @@ function anyModalOpen(){
     function(m){ return !m.hidden; });
 }
 function onPaste(e){
-  if(isTypingTarget(e) || anyModalOpen()) return;
+  if(isTextEditingTarget(e) || anyModalOpen()) return;
   var cd = e.clipboardData;
   if(!cd) return;
   var inEditor = !!curNbId && !$("editor").hidden;
@@ -8028,7 +8542,8 @@ function nbThumbDataUrl(nb){
   var page = nb.pages && nb.pages[0];
   var key = [nb.id, nb.updated, nb.cover, page ? page.template : "",
     page ? page.paper : "", page ? page.items.length : 0,
-    page && page.bgId ? page.bgId : "", lang].join("|");
+    page && page.bgId ? page.bgId : "", lang,
+    S().showChalkSignature === false ? "nosig" : "sig"].join("|");
   if(thumbCache[nb.id] && thumbCache[nb.id].key === key)
     return thumbCache[nb.id].url;
   var W = 460, H = 364;
@@ -8069,13 +8584,10 @@ function nbThumbDataUrl(nb){
       });
       v5RenderPage = oldB;
       g.setTransform(1, 0, 0, 1, 0, 0);
-      if(isChalkPage(page)) drawWoodFrame(g, 0, 0, W, H, 13);
+      if(isChalkPage(page)) drawChalkSignature(g, W - 22, H - 14, 25);
     } else if(isChalkPage(page)){
-      fillChalk(g, 0, 0, W, H, 0, 0);
-      drawWoodFrame(g, 0, 0, W, H, 13);
-      g.strokeStyle = "rgba(248,250,252,0.85)"; g.lineWidth = 5; g.lineCap = "round";
-      g.beginPath(); g.moveTo(70, 230);
-      g.bezierCurveTo(160, 120, 280, 300, 390, 150); g.stroke();
+      fillChalk(g, 0, 0, W, H, 0, 0, 1);
+      drawChalkSignature(g, W - 22, H - 14, 25);
     } else {
       g.fillStyle = (page && page.paper) || "#fbfcfe"; g.fillRect(0, 0, W, H);
       g.fillStyle = "rgba(90,110,160,0.45)";
@@ -8441,13 +8953,8 @@ buildTemplateGallery = function(container, selected, onPick, includeBoard){
   b.className = "tpl-card" + (selected === "boardBlack" ? " active" : "");
   var c = document.createElement("canvas"); c.width = 168; c.height = 238;
   var g = c.getContext("2d");
-  fillChalk(g, 0, 0, 168, 238, 0, 0);
-  drawWoodFrame(g, 0, 0, 168, 238, 9);
-  g.strokeStyle = "rgba(248,250,252,0.9)"; g.lineWidth = 3.4; g.lineCap = "round";
-  g.beginPath(); g.moveTo(26, 158);
-  g.bezierCurveTo(58, 92, 104, 196, 142, 104); g.stroke();
-  g.strokeStyle = "rgba(249,217,118,0.9)";
-  g.beginPath(); g.arc(112, 64, 22, 0, Math.PI * 2); g.stroke();
+  fillChalk(g, 0, 0, 168, 238, 0, 0, 1);
+  drawChalkSignature(g, 158, 228, 16);
   var lbl = document.createElement("span");
   lbl.textContent = t("tplBoardBlack");
   b.appendChild(c); b.appendChild(lbl);
@@ -8531,6 +9038,12 @@ buildSettings = function(){
   sect.appendChild(switchRow("pageNumbers", "pageNumbersHint",
     !!S().showPageNumbers, function(v){
       S().showPageNumbers = v; save(); drawCurrent(); renderThumbs();
+    }));
+  sect.appendChild(switchRow("chalkSignature", "chalkSignatureHint",
+    S().showChalkSignature !== false, function(v){
+      S().showChalkSignature = v; save(); thumbCache = {};
+      drawCurrent(); renderThumbs();
+      if(!$("library").hidden) renderLibrary();
     }));
   sect.appendChild(segRow("libSort",
     [{ value:"recent", label:"sortRecent" },
@@ -8642,9 +9155,10 @@ applyLanguage = function(){
       }
       return;
     }
-    if(isTypingTarget(e) || anyModalOpen()) return;
     var mod = e.ctrlKey || e.metaKey;
-    var k = (e.key || "").toLowerCase();
+    if(anyModalOpen()) return;
+    if(mod ? isTextEditingTarget(e) : isTypingTarget(e)) return;
+    var k = keyLetter(e);
     if(mod && curNbId && k === "c" && selectedItems().length){
       e.preventDefault(); e.stopPropagation(); copySelection(false); return;
     }
@@ -8671,7 +9185,7 @@ applyLanguage = function(){
       e.preventDefault(); e.stopPropagation(); togglePresenting(); return;
     }
     if(mod || e.altKey) return;
-    if(e.key === "?"){
+    if(e.key === "?" || (e.code === "Slash" && e.shiftKey)){
       e.preventDefault(); e.stopPropagation();
       $("helpBody").innerHTML = t("helpHtml");
       showModal("helpModal");
@@ -8745,12 +9259,12 @@ applyLanguage = function(){
       var hit = handleCorner(p);
       if(hit){
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-        pushHistory();
         var orig = {};
         selectedItems().forEach(function(it){ orig[it.id] = clone(it); });
         var sel = selectedItems();
         v5Scale = { pointerId: e.pointerId, corner: hit.corner, bb: hit.bb,
-          orig: orig, lockAspect: sel.length === 1 && sel[0].type === "image" };
+          orig: orig, histSnap: historySnapshot(), pushed: false,
+          lockAspect: sel.length === 1 && sel[0].type === "image" };
         try{ cv.setPointerCapture(e.pointerId); }catch(err){}
       }
     }
@@ -8766,6 +9280,7 @@ applyLanguage = function(){
     }
     if(v5Scale && e.pointerId === v5Scale.pointerId){
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      if(!v5Scale.pushed){ commitHistory(v5Scale.histSnap); v5Scale.pushed = true; }
       var p = pagePos(e), bb = v5Scale.bb, cn = v5Scale.corner;
       var sx = bb.w > 1 ? (p.x - cn.ax) / ((cn.name === "nw" || cn.name === "sw" ? bb.x : bb.x2) - cn.ax) : 1;
       var sy = bb.h > 1 ? (p.y - cn.ay) / ((cn.name === "nw" || cn.name === "ne" ? bb.y : bb.y2) - cn.ay) : 1;
