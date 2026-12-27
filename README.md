@@ -29,6 +29,10 @@
 - ↩️ **Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y** — 80-step undo/redo that works even with an Arabic keyboard layout
 - ✍️ **Black Board signature** — chalk "Eng. Marco Mourad" signature on the frameless smudged blackboard
 - 📐 **Native PDF size** — imported PDFs open at their original page size/aspect/resolution (16:9 slides stay wide), rendered crisp at ~2400px, exported at the original size
+- 🖍️ **Real fluorescent highlighter** — 8 fluorescent shades, opacity slider (5–92%), text stays readable underneath
+- 🖊️ **10 distinct pens** — fountain, ball, brush, pencil, marker, calligraphy + new gel, fineliner, charcoal, watercolor, each with its real stroke feel, opacity and ink-flow controls
+- 📖 **Page view modes + Book flip** — single/two-page/continuous/gaps/fit/actual-size/read/full-screen side menu, and a realistic drag-to-flip Book mode
+- ⚡ **Faster startup** — PDF engine loads only on first PDF import
 - 🌙 Calm dark interface with notebook tabs, grouped toolbar, and favorite pens bar
 - 🌐 **Arabic / English** UI toggle (RTL/LTR)
 - 🔒 **Private by design** — everything is stored locally on your device, no account, no cloud, no tracking
