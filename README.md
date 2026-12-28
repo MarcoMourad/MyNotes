@@ -33,6 +33,10 @@
 - 🖊️ **10 distinct pens** — fountain, ball, brush, pencil, marker, calligraphy + new gel, fineliner, charcoal, watercolor, each with its real stroke feel, opacity and ink-flow controls
 - 📖 **Page view modes + Book flip** — single/two-page/continuous/gaps/fit/actual-size/read/full-screen side menu, and a realistic drag-to-flip Book mode
 - ⚡ **Faster startup** — PDF engine loads only on first PDF import
+- 🎨 **11 themes** — Chalk Nib, iOS (full iOS design language), Dracula, Nord, Tokyo Night, Catppuccin, Gruvbox, One Dark, Monokai, Solarized, Rosé Pine
+- 📚 **Library Shelf home** — folder cards + Recent in YouTube-playlist rows, folder view with type filter/search/sort, List/Playlist/Grid display modes
+- 📌 **Customizable bars** — pin/unpin/reorder top pen-bar tools; centered favorites pen bar with editable presets
+- ✒️ **Chalk Nib identity** — new logo/icon, "your own notes in one place"
 - 🌙 Calm dark interface with notebook tabs, grouped toolbar, and favorite pens bar
 - 🌐 **Arabic / English** UI toggle (RTL/LTR)
 - 🔒 **Private by design** — everything is stored locally on your device, no account, no cloud, no tracking

@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
-<link rel="icon" href="data:," />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%230b0b0b'/%3E%3Cpath d='M24 41C19.6 33.4 14.8 27.4 13.3 21.6c-1-4.2.6-8.6 4-10.5 3.4-1.9 10-1.9 13.4 0 3.4 1.9 5 6.3 4 10.5C33.2 27.4 28.4 33.4 24 41Z' fill='%23f4f1e8'/%3E%3Ccircle cx='24' cy='23' r='2.8' fill='%230b0b0b'/%3E%3Cpath d='M24 26v13' stroke='%230b0b0b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
 <title>MyNotes</title>
 <style>
 :root{
@@ -419,7 +419,7 @@ body{background:var(--bg)}
   <div class="lib-head">
     <div class="logo">
       <div class="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 3h13v18H6z"/><path d="M6 3v18"/><path d="M10 8h6M10 12h6M10 16h4"/></svg>
+        <svg viewBox="0 0 48 48"><path d="M24 43C19 34 13.5 27 11.8 20.5 10.6 15.8 12.4 10.8 16.2 8.6 20 6.4 28 6.4 31.8 8.6c3.8 2.2 5.6 7.2 4.4 11.9C34.5 27 29 34 24 43Z" fill="#f4f1e8"/><path d="M20.8 20.6Q16.4 17.2 14.8 12.6M27.2 20.6q4.4-3.4 6-8" fill="none" stroke="#0b0b0b" stroke-width="1.7" stroke-linecap="round" opacity=".55"/><circle cx="24" cy="23" r="3.1" fill="#0b0b0b"/><path d="M24 26.4V41.2" stroke="#0b0b0b" stroke-width="2.1" stroke-linecap="round"/></svg>
       </div>
       <div>
         <h1>MyNotes</h1>
@@ -478,28 +478,33 @@ body{background:var(--bg)}
     </div>
   </div>
 
-  <div class="favbar">
-    <span class="fav-star" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.9l6.1-.8z"/></svg>
-    </span>
-    <div id="favList"></div>
-    <button class="icon-btn fav-add" id="btnAddFav" type="button" aria-label="+">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-    <span class="spacer"></span>
-    <label class="size-wrap"><span data-i18n="size"></span>
-      <span class="size-dot" id="sizeDot"></span>
-      <input type="range" id="sizeRange" min="1" max="24" step="0.5" value="3">
-      <span id="sizeVal">3</span>
-    </label>
-    <label class="size-wrap hide-sm"><span data-i18n="textSize"></span>
-      <select id="textSizeSel">
-        <option value="18" data-i18n="tsSmall"></option>
-        <option value="22" data-i18n="tsMed"></option>
-        <option value="26" selected data-i18n="tsLarge"></option>
-        <option value="34" data-i18n="tsXL"></option>
-        <option value="44" data-i18n="tsTitle"></option>
-      </select>
-    </label>
+  <div class="favbar" id="favBar" data-fav-align="center">
+    <div class="fav-group" id="favGroup">
+      <span class="fav-star" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.9l6.1-.8z"/></svg>
+      </span>
+      <div id="favList"></div>
+      <button class="icon-btn fav-add" id="btnAddFav" type="button" aria-label="+">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="icon-btn fav-customize" id="btnFavCustomize" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/></svg></button>
+    </div>
+    <div class="fav-side">
+      <label class="size-wrap"><span data-i18n="size"></span>
+        <span class="size-dot" id="sizeDot"></span>
+        <input type="range" id="sizeRange" min="1" max="24" step="0.5" value="3">
+        <span id="sizeVal">3</span>
+      </label>
+      <label class="size-wrap hide-sm"><span data-i18n="textSize"></span>
+        <select id="textSizeSel">
+          <option value="18" data-i18n="tsSmall"></option>
+          <option value="22" data-i18n="tsMed"></option>
+          <option value="26" selected data-i18n="tsLarge"></option>
+          <option value="34" data-i18n="tsXL"></option>
+          <option value="44" data-i18n="tsTitle"></option>
+        </select>
+      </label>
+    </div>
   </div>
 
   <div class="ed-main">
@@ -1001,7 +1006,7 @@ function pageSizeLabel(page){
   if(page.imgW && page.imgH) s += " \u00b7 " + page.imgW + "\u00d7" + page.imgH + "px";
   return "\u2066" + s + "\u2069"; /* keep W\u00d7H order in RTL UI */
 }
-var COVERS = ["#2563eb","#7c3aed","#db2777","#dc2626","#ea580c","#16a34a","#0891b2","#334155","#92400e","#0f766e"];
+var COVERS = ["#0b0b0b","#3f3d38","#2563eb","#7c3aed","#db2777","#dc2626","#ea580c","#16a34a","#0891b2","#334155","#92400e","#0f766e"];
 var PAPER_COLORS = ["#ffffff","#fdf6e3","#eef4ff","#f3f4f6","#1e2430","#111827"];
 var PALETTE = [
   "#000000","#3f3f46","#71717a","#a1a1aa","#d4d4d8","#ffffff","#78350f","#b45309",
@@ -1018,7 +1023,7 @@ var LINE_STYLES = ["solid","dashed","dotted"];
 /* ---------------- i18n ---------------- */
 var I18N = {
 ar:{
-  tagline:"كشاكيلي الخاصة — أوفلاين، ومن غير أي حد لعدد الملفات",
+  tagline:"your own notes in one place",
   settings:"الإعدادات ⚙", help:"؟ المساعدة", darkMode:"الوضع الليلي", lightMode:"الوضع الفاتح",
   importBackup:"استيراد نسخة احتياطية", backup:"نسخة احتياطية", newNotebook:"+ كشكول جديد",
   searchPh:"دوّر في الكشاكيل وكتابتك ونص الـ PDF…", backLibrary:"→ المكتبة", paperStyle:"شكل الورقة",
@@ -1123,7 +1128,7 @@ ar:{
     "<p>اختصارات: <kbd>P</kbd> قلم، <kbd>H</kbd> تظليل، <kbd>E</kbd> ممحاة، <kbd>X</kbd> ليزر، <kbd>U</kbd> مسطرة، <kbd>S</kbd> تحديد، <kbd>T</kbd> نص، <kbd>V</kbd> تحريك، <kbd>L</kbd> خط، <kbd>R</kbd> مستطيل، <kbd>C</kbd> دايرة، <kbd>A</kbd> سهم، <kbd>[</kbd><kbd>]</kbd> السُمك، <kbd>Ctrl+Z</kbd> تراجع، <kbd>Ctrl+Shift+Z</kbd> أو <kbd>Ctrl+Y</kbd> إعادة، <kbd>Ctrl</kbd>+عجلة الماوس زوم، <kbd>Delete</kbd> حذف المحدد.</p>"
 },
 en:{
-  tagline:"Your private notebooks — offline, with no file limit",
+  tagline:"your own notes in one place",
   settings:"Settings ⚙", help:"? Help", darkMode:"Dark mode", lightMode:"Light mode",
   importBackup:"Import backup", backup:"Backup", newNotebook:"+ New notebook",
   searchPh:"Search notebooks, your writing and PDF text…", backLibrary:"← Library", paperStyle:"Paper style",
@@ -1407,10 +1412,10 @@ function textItem(x, y, w, text, size, color, bold){
     color:color||"#1b2030", bold: !!bold };
 }
 function seedWelcome(){
-  var nb = newNotebook("أهلًا بيك في MyNotes 👋", "#2563eb", "blank");
+  var nb = newNotebook("أهلًا بيك في MyNotes 👋", "#0b0b0b", "blank");
   var p1 = nb.pages[0];
-  p1.items.push({ id:uid(), type:"shape", shape:"rect", x1:52, y1:48, x2:742, y2:196, color:"#2563eb", size:3 });
-  p1.items.push(textItem(82, 70, 630, "أهلًا بيك يا ماركو في MyNotes", 40, "#2563eb", true));
+  p1.items.push({ id:uid(), type:"shape", shape:"rect", x1:52, y1:48, x2:742, y2:196, color:"#1a1813", size:3 });
+  p1.items.push(textItem(82, 70, 630, "أهلًا بيك يا ماركو في MyNotes", 40, "#1a1813", true));
   p1.items.push(textItem(82, 130, 630, "ده برنامج النوتس بتاعك انت لوحدك — كشاكيل من غير أي حد أقصى، وبيشتغل أوفلاين بالكامل على جهازك.", 24, "#1b2030"));
   p1.items.push(textItem(70, 232, 654,
     "الجديد في النسخة البروفيشنال:\n" +
@@ -1421,11 +1426,11 @@ function seedWelcome(){
     "• اتحكم في حساسية القلم من الإعدادات، وبدّل بين العربي وEnglish.\n" +
     "• وكل حاجة بتتحفظ لوحدها على جهازك أول ما تكتب.",
     23, "#1b2030"));
-  p1.items.push(textItem(70, 760, 654, "جرّب بنفسك في الصفحة اللي بعدها ←", 26, "#7c3aed", true));
+  p1.items.push(textItem(70, 760, 654, "جرّب بنفسك في الصفحة اللي بعدها ←", 26, "#55503f", true));
   var p2 = newPage("lined", "#ffffff");
-  p2.items.push(textItem(70, 56, 654, "صفحة تجربة — اكتب وارسم وظلّل هنا براحتك ✍️", 28, "#2563eb", true));
+  p2.items.push(textItem(70, 56, 654, "صفحة تجربة — اكتب وارسم وظلّل هنا براحتك ✍️", 28, "#1a1813", true));
   var p3 = newPage("grid", "#ffffff");
-  p3.items.push(textItem(70, 56, 654, "و دي ورقة مربعات، تنفع للرسومات والمخططات", 26, "#16a34a", true));
+  p3.items.push(textItem(70, 56, 654, "و دي ورقة مربعات، تنفع للرسومات والمخططات", 26, "#55503f", true));
   nb.pages.push(p2, p3);
   return nb;
 }
@@ -2148,6 +2153,7 @@ function updatePageUI(){
 }
 function goPage(idx){
   var nb = curNb(); if(!nb) return;
+  if(drag) return; /* never swap the page out from under a stroke */
   clearLaser();
   finishTextEdit(true);
   curPageIdx = Math.max(0, Math.min(nb.pages.length-1, idx));
@@ -2947,6 +2953,13 @@ function strokePoint(e, p, prev, prevTime){
 }
 function onPointerDown(e){
   if(!curPage()) return;
+  /* a second pointer (palm / other button) must never hijack the
+     drag in progress; a repeat down from the same pointer means
+     its pointerup was lost, so finish that drag cleanly first */
+  if(drag){
+    if(drag.pointerId !== e.pointerId) return;
+    drag.noFinalPoint = true; onPointerUp(e);
+  }
   closePanelIfOutside(e);
   var p = clampPage(pagePos(e));
   /* RIGHT click + hold = erase, with any tool */
@@ -3058,7 +3071,17 @@ function armHoldTimer(p){
       if(drag.kind === "stroke" && !drag.snapped && drag.item.points.length > 3){
         var pts = drag.item.points;
         var a = pts[0], b = pts[pts.length-1];
-        if(Math.hypot(b.x-a.x, b.y-a.y) > 45){
+        var chord = Math.hypot(b.x-a.x, b.y-a.y);
+        /* only straighten a stroke that is already near-straight:
+           pausing mid-handwriting must not turn the whole word
+           into a straight line chasing the cursor */
+        var maxDev = 0;
+        if(chord > 0) pts.forEach(function(pt){
+          var dev = Math.abs((b.y-a.y)*pt.x - (b.x-a.x)*pt.y +
+            b.x*a.y - b.y*a.x) / chord;
+          if(dev > maxDev) maxDev = dev;
+        });
+        if(chord > 45 && maxDev < Math.max(7, chord * 0.09)){
           var wA = a.w, wB = b.w;
           drag.item.points = [
             { x:a.x, y:a.y, p:a.p, w:wA },
@@ -3140,6 +3163,14 @@ function handleStrokeMove(e, p){
     drawCurrent(); return;
   }
   var events = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+  /* drop stale/bogus coalesced samples (no button held, or the
+     0,0 placeholder some drivers emit) — one such sample becomes
+     a phantom segment shooting off to the top-left corner */
+  events = events.filter(function(ev){
+    return !(ev.clientX === 0 && ev.clientY === 0) &&
+      (ev.pointerType === "touch" || ev.buttons !== 0);
+  });
+  if(!events.length) return;
   var now = performance.now();
   var entries = events.map(function(ev){
     var raw = clampPage(pagePos(ev));
@@ -3169,6 +3200,15 @@ function onPointerMove(e){
   if(tool === "laser" && !drag) moveLaserTarget(rawP);
   if(!drag) rulerHover(rawP);
   if(!drag || drag.pointerId !== e.pointerId) return;
+  /* button already released but the pointerup never reached us
+     (released outside the window, capture lost, alt-tab…):
+     end the drag here instead of drawing a phantom line that
+     follows the hovering cursor back across the page */
+  if(e.pointerType !== "touch" && e.buttons === 0){
+    drag.noFinalPoint = true;
+    onPointerUp(e);
+    return;
+  }
   var wrap = $("stageWrap");
   if(drag.kind === "pan"){
     wrap.scrollLeft = drag.scrollL - (e.clientX - drag.startX);
@@ -3253,12 +3293,25 @@ function onPointerUp(e){
     if(drag.delayTimer){ clearInterval(drag.delayTimer); drag.delayTimer = null; }
     flushStrokeBuffer(drag, true);
     if(!e.shiftKey && !drag.snapped){
-      var p = clampPage(pagePos(e));
-      if(drag.snapLine) p = projectOnLine(p, drag.snapLine);
-      var raw = drag.rawPoints || drag.item.points;
-      var last = raw[raw.length-1];
-      if(Math.hypot(p.x-last.x, p.y-last.y) > 2)
-        raw.push({ x:p.x, y:p.y, p:last.p, w:last.w });
+      /* append the release point only when it is actually on (or
+         just beside) the page: releasing over the toolbar used to
+         clamp it to the page edge and add a segment shooting off
+         to the top/left. noFinalPoint = the up was reconstructed
+         after being lost, so the stroke ends at its last point. */
+      if(!drag.noFinalPoint){
+        var rp = pagePos(e);
+        var onPage = (typeof boardActive === "function" && boardActive()) ||
+          (rp.x >= -30 && rp.y >= -30 &&
+           rp.x <= PAGE_W + 30 && rp.y <= PAGE_H + 30);
+        if(onPage){
+          var p = clampPage(rp);
+          if(drag.snapLine) p = projectOnLine(p, drag.snapLine);
+          var raw = drag.rawPoints || drag.item.points;
+          var last = raw[raw.length-1];
+          if(Math.hypot(p.x-last.x, p.y-last.y) > 2)
+            raw.push({ x:p.x, y:p.y, p:last.p, w:last.w });
+        }
+      }
       refreshSmartStroke(drag, true);
     }
     afterEdit();
@@ -3271,7 +3324,9 @@ function onPointerUp(e){
     }
     previewItem = null; afterEdit();
   }
-  else if(kind === "laser"){ endLaser(clampPage(pagePos(e))); }
+  else if(kind === "laser"){
+    endLaser(drag.noFinalPoint ? null : clampPage(pagePos(e)));
+  }
   else if(kind === "rulerMove" || kind === "rulerRotate" || kind === "rulerResize"){
     persistRuler();
     if(openPanelKind === "ruler") openPanel("ruler", true);
@@ -4258,6 +4313,22 @@ function wireEvents(){
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerup", onPointerUp);
   canvas.addEventListener("pointercancel", onPointerUp);
+  /* safety net: if pointer capture is ever lost mid-drag, the up
+     lands on some other element — still finish the drag instead
+     of leaving it armed to draw on the next hover */
+  document.addEventListener("pointerup", function(e){
+    if(drag && drag.pointerId === e.pointerId) onPointerUp(e);
+  });
+  document.addEventListener("pointercancel", function(e){
+    if(drag && drag.pointerId === e.pointerId) onPointerUp(e);
+  });
+  window.addEventListener("blur", function(){
+    if(drag){
+      drag.noFinalPoint = true;
+      onPointerUp({ pointerId: drag.pointerId, shiftKey: false,
+        clientX: 0, clientY: 0 });
+    }
+  });
   canvas.addEventListener("pointerleave", function(){
     if(brushCursor) brushCursor.style.display = "none";
     laserHover = null; drawOverlay(); ensureLaserLoop();
@@ -9289,6 +9360,7 @@ applyLanguage = function(){
   function activateErase(pr, e){
     clearTimeout(pr.timer);
     pendingRight = null;
+    if(drag) return; /* never hijack a drag already in progress */
     var p = pagePos(e);
     try{ cv.setPointerCapture(pr.pointerId); }catch(err){}
     startErase({ pointerId: pr.pointerId }, pr.startP);
@@ -10740,6 +10812,12 @@ function teardownFlow(){
 function buildFlow(preserveScroll){
   var nb = curNb(), wrap = $("stageWrap");
   if(!nb || !viewActive()){ teardownFlow(); return; }
+  /* never rebuild (which reparents the live canvas and drops its
+     pointer capture) while a stroke/drag is in progress — the
+     refresh scheduled after the previous stroke used to land
+     mid-next-stroke and strand the drag, producing a phantom
+     line on the next hover. Retry once the drag ends. */
+  if(typeof drag !== "undefined" && drag){ refreshViewSoon(); return; }
   var v = v7view();
   var scrollTop = wrap.scrollTop, scrollLeft = wrap.scrollLeft;
   teardownFlow();
@@ -10828,6 +10906,9 @@ function buildFlow(preserveScroll){
   } else v7BgPoll = 0;
 }
 function refreshView(preserveScroll){
+  if(typeof drag !== "undefined" && drag && curNbId){
+    refreshViewSoon(); return;
+  }
   if(!curNbId){ teardownFlow(); return; }
   if(boardActive()){
     teardownFlow();
@@ -11694,6 +11775,3170 @@ applyLanguage = function(){
 readBarLabels();
 updateViewBtn();
 applyCursorStyle();
+</script>
+
+<style>
+/* v8 smooth zoom: the page/flow is GPU-transformed while the
+   zoom gesture animates, then committed once at full quality */
+.v8-zoom-layer{will-change:transform;transform-origin:0 0}
+#stageWrap.v8-zooming{scroll-behavior:auto}
+</style>
+<script>
+"use strict";
+/* ============================================================
+   v8 buttery zoom (PDF pages + notebook pages).
+   Before: every Ctrl+wheel tick / button click reallocated the
+   page canvas, redrew the whole page (big PDF background +
+   every stroke) and rebuilt all neighbour-page snapshots —
+   hence the stutter, flicker and jumping.
+   Now: the target zoom eases in log space (~50ms time
+   constant, so wheel, trackpad pinch and buttons all feel
+   elastic), the visible page is scaled with a compositor
+   transform around the cursor anchor (no redraws, no layout),
+   and the real zoom is committed exactly once when the
+   gesture settles: one canvas resize + redraw, scroll
+   re-anchored in the same frame, neighbour snapshots
+   rescaled in place and re-rendered crisp when idle.
+   ============================================================ */
+(function(){
+  if(typeof setZoom !== "function" || typeof applyZoom !== "function") return;
+  var origSetZoom = setZoom, origApplyZoom = applyZoom,
+      origZoomFit = (typeof zoomFit === "function") ? zoomFit : null,
+      origDrawCurrent = drawCurrent, origDrawOverlay = drawOverlay,
+      origRefreshView = (typeof refreshView === "function") ? refreshView : null,
+      origRefreshViewSoon = (typeof refreshViewSoon === "function") ? refreshViewSoon : null,
+      origBuildFlow = (typeof buildFlow === "function") ? buildFlow : null;
+  var Z = null;              /* active zoom gesture */
+  var crispDeferUntil = 0;   /* defer snapshot rebuild until idle */
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function clampZ(z){ return Math.max(0.2, Math.min(3.5, z)); }
+  function contentEl(){
+    return document.getElementById("v7Flow") || $("pageWrap");
+  }
+  function stageCenter(){
+    var w = $("stageWrap"), r = w.getBoundingClientRect();
+    return { x: r.left + w.clientWidth / 2, y: r.top + w.clientHeight / 2 };
+  }
+  function setAnchor(a){
+    /* content point currently under the anchor, in base-layout px,
+       so changing anchor mid-gesture never makes the page jump */
+    var k = Z.k || 1;
+    Z.anchor = a;
+    Z.p = { x: (a.x - Z.rect.left - (Z.tx || 0)) / k,
+            y: (a.y - Z.rect.top - (Z.ty || 0)) / k };
+  }
+  function paint(){
+    var k = Z.visual / Z.base;
+    Z.k = k;
+    Z.tx = Z.anchor.x - Z.rect.left - k * Z.p.x;
+    Z.ty = Z.anchor.y - Z.rect.top - k * Z.p.y;
+    Z.el.style.transform = "translate3d(" + Z.tx.toFixed(2) + "px," +
+      Z.ty.toFixed(2) + "px,0) scale(" + k.toFixed(5) + ")";
+    $("zoomLabel").textContent = Math.round(Z.visual * 100) + "%";
+  }
+  function rescaleFlow(ratio){
+    var flow = document.getElementById("v7Flow");
+    if(!flow || Math.abs(ratio - 1) < 0.0001) return;
+    flow.querySelectorAll(".v7-slot").forEach(function(slot){
+      var w = parseFloat(slot.style.width), h = parseFloat(slot.style.height);
+      if(w) slot.style.width = (w * ratio) + "px";
+      if(h) slot.style.height = (h * ratio) + "px";
+    });
+    flow.querySelectorAll("canvas.v7-snap").forEach(function(c){
+      var w = parseFloat(c.style.width), h = parseFloat(c.style.height);
+      if(w) c.style.width = (w * ratio) + "px";
+      if(h) c.style.height = (h * ratio) + "px";
+    });
+  }
+  function commit(){
+    if(!Z) return;
+    var z = Z; Z = null;
+    if(z.raf) cancelAnimationFrame(z.raf);
+    /* page point under the anchor, measured while the transform is
+       still applied (screen distance / current visual zoom) */
+    var rectT = canvas.getBoundingClientRect();
+    var px = (z.anchor.x - rectT.left) / z.visual;
+    var py = (z.anchor.y - rectT.top) / z.visual;
+    z.el.style.transform = "";
+    z.el.classList.remove("v8-zoom-layer");
+    $("stageWrap").classList.remove("v8-zooming");
+    /* a caller may already have set `zoom` (zoom-to-selection):
+       respect it; otherwise zoom already holds the target */
+    var finalZ = clampZ(zoom);
+    zoom = finalZ; fitMode = false;
+    if(Math.abs(finalZ - z.base) < 0.000001){
+      $("zoomLabel").textContent = Math.round(zoom * 100) + "%";
+      return; /* zoomed out and back: nothing to redraw */
+    }
+    var wrap = $("stageWrap");
+    crispDeferUntil = Date.now() + 650;
+    origApplyZoom();            /* one resize + full-quality redraw */
+    rescaleFlow(finalZ / z.base);
+    var rect2 = canvas.getBoundingClientRect();
+    wrap.scrollLeft += (rect2.left + px * zoom) - z.anchor.x;
+    wrap.scrollTop += (rect2.top + py * zoom) - z.anchor.y;
+  }
+  function frame(now){
+    if(!Z) return;
+    Z.raf = 0;
+    var dt = Math.min(50, Math.max(1, now - Z.last));
+    Z.last = now;
+    var lt = Math.log(Z.target), lv = Math.log(Z.visual);
+    if(reduceMotion) lv = lt;
+    else lv += (lt - lv) * (1 - Math.exp(-dt / 50));
+    var settled = Math.abs(lt - lv) < 0.0008;
+    Z.visual = settled ? Z.target : Math.exp(lv);
+    paint();
+    if(settled && now - Z.input > 90){ commit(); return; }
+    Z.raf = requestAnimationFrame(frame);
+  }
+  function cancel(){
+    if(!Z) return;
+    var z = Z; Z = null;
+    if(z.raf) cancelAnimationFrame(z.raf);
+    z.el.style.transform = "";
+    z.el.classList.remove("v8-zoom-layer");
+    $("stageWrap").classList.remove("v8-zooming");
+    zoom = z.target; crispDeferUntil = 0;
+  }
+  function startZoom(target, anchor){
+    if(boardActive() || !curNbId || !curPage() ||
+       (typeof drag !== "undefined" && drag)){
+      origSetZoom(target, anchor); return;
+    }
+    target = clampZ(target);
+    if(!Z){
+      var el = contentEl();
+      if(!el){ origSetZoom(target, anchor); return; }
+      Z = { base: zoom, visual: zoom, target: target, el: el,
+            rect: el.getBoundingClientRect(), raf: 0, k: 1, tx: 0, ty: 0,
+            last: performance.now(), input: performance.now() };
+      el.classList.add("v8-zoom-layer");
+      $("stageWrap").classList.add("v8-zooming");
+      setAnchor(anchor || stageCenter());
+    } else {
+      Z.target = target;
+      Z.input = performance.now();
+      if(anchor) setAnchor(anchor);
+    }
+    zoom = target; fitMode = false;
+    if(!Z.raf){ Z.last = performance.now(); Z.raf = requestAnimationFrame(frame); }
+  }
+
+  setZoom = function(z, center){ startZoom(z, center); };
+
+  /* anything that needs the real layout first commits the gesture */
+  applyZoom = function(){
+    if(Z){ commit(); return; } /* commit already applied at `zoom` */
+    origApplyZoom();
+  };
+  if(origZoomFit) zoomFit = function(){ if(Z) commit(); origZoomFit(); };
+  /* navigation replaces the page: drop the gesture, keep the zoom */
+  ["goPage", "openNotebook", "closeEditor"].forEach(function(name){
+    if(typeof window[name] !== "function") return;
+    var orig = window[name];
+    window[name] = function(){
+      if(Z) cancel();
+      return orig.apply(null, arguments);
+    };
+  });
+  /* drawing/panning needs true page coordinates: settle instantly
+     (seamless once the animation has eased to the target) */
+  $("stageWrap").addEventListener("pointerdown", function(){
+    if(Z) commit();
+  }, true);
+  if(origRefreshView) refreshView = function(p){
+    if(Z) commit(); origRefreshView(p);
+  };
+  if(origBuildFlow) buildFlow = function(p){
+    if(Z){ /* never swap the transformed element mid-gesture */
+      setTimeout(function(){ buildFlow(p); }, 350); return;
+    }
+    origBuildFlow(p);
+  };
+  if(origRefreshViewSoon) refreshViewSoon = function(){
+    if(Z || Date.now() < crispDeferUntil){
+      /* neighbour snapshots: rescale now, re-render crisp when idle
+         instead of rebuilding every page right after the zoom */
+      clearTimeout(v7RefreshTimer);
+      v7RefreshTimer = setTimeout(function(){
+        if(Z){ refreshViewSoon(); return; }
+        if(origRefreshView) origRefreshView(true);
+      }, 650);
+      return;
+    }
+    origRefreshViewSoon();
+  };
+  /* page content does not change while zooming: skip redraws that
+     would paint at the target zoom onto the base-size canvas */
+  drawCurrent = function(){
+    if(Z && !boardActive()) return;
+    origDrawCurrent();
+  };
+  drawOverlay = function(){
+    if(Z && !boardActive()) return;
+    origDrawOverlay();
+  };
+
+  /* Ctrl+wheel / trackpad pinch: proportional to the actual delta
+     (pinch sends many small deltas, a mouse notch one big one),
+     anchored at the cursor. Capture phase so the old fixed-step
+     handler never also fires. */
+  window.addEventListener("wheel", function(e){
+    if(!(e.ctrlKey || e.metaKey)) return;
+    if(!curNbId || boardActive()) return;
+    e.preventDefault();
+    var wrap = $("stageWrap");
+    if(!wrap.contains(e.target)) return;
+    e.stopPropagation();
+    var d = e.deltaY;
+    if(e.deltaMode === 1) d *= 16;
+    else if(e.deltaMode === 2) d *= 400;
+    var factor = Math.exp(-d * 0.0016);
+    factor = Math.max(0.5, Math.min(2, factor));
+    startZoom(zoom * factor, { x: e.clientX, y: e.clientY });
+  }, { passive: false, capture: true });
+})();
+</script>
+
+<style>
+/* ================= v9: Chalk Nib identity =================
+   The logo is the system: a white chalk fountain-pen nib on a
+   dark slate chalkboard (#101218) with erased-chalk smudges
+   and fine dust. Dark theme IS the chalkboard; light theme is
+   its inverse — charcoal on warm paper. One chalk accent,
+   hairline borders, minimal color. Functional colors stay:
+   fluorescent highlighter swatches, laser, paper styles,
+   notebook covers and ink colors are untouched. */
+:root{
+  --bg:#f3f0e8; --panel:#fbf9f3; --panel2:#ece7da; --ink:#1a1813;
+  --muted:#6e695c; --line:#ddd6c6; --accent:#1a1813; --accent2:#55503f;
+  --accent-ink:#f7f4ec; --danger:#c62f36; --stage:#e7e1d2;
+  --shadow:0 18px 44px rgba(40,36,24,.16),0 3px 10px rgba(40,36,24,.08);
+  --float:rgba(26,29,38,.97); --float2:#232733; --float-ink:#f4f1e8;
+  --float-muted:#a7abb8; --float-line:#2c303e;
+  --smudge-c:26,24,19;
+  --smudge:
+    radial-gradient(ellipse 55% 42% at 18% 12%,rgba(var(--smudge-c),.06),transparent 70%),
+    radial-gradient(ellipse 48% 38% at 85% 82%,rgba(var(--smudge-c),.05),transparent 70%),
+    radial-gradient(ellipse 34% 28% at 68% 22%,rgba(var(--smudge-c),.04),transparent 70%);
+  --board-smudge:
+    radial-gradient(ellipse 55% 42% at 18% 12%,rgba(244,241,232,.09),transparent 70%),
+    radial-gradient(ellipse 48% 38% at 85% 82%,rgba(244,241,232,.07),transparent 70%),
+    radial-gradient(ellipse 34% 28% at 68% 22%,rgba(244,241,232,.05),transparent 70%);
+  --dust:
+    radial-gradient(circle,rgba(var(--smudge-c),.12) .7px,transparent 1.2px),
+    radial-gradient(circle,rgba(var(--smudge-c),.08) .6px,transparent 1.1px);
+  --board-dust:
+    radial-gradient(circle,rgba(244,241,232,.15) .7px,transparent 1.2px),
+    radial-gradient(circle,rgba(244,241,232,.10) .6px,transparent 1.1px);
+}
+body.dark{
+  --bg:#101218; --panel:#1a1d26; --panel2:#232733; --ink:#f4f1e8;
+  --muted:#a7abb8; --line:#2c303e; --accent:#f4f1e8; --accent2:#cfc9b8;
+  --accent-ink:#101218; --danger:#e5484d; --stage:#14161e;
+  --shadow:0 22px 52px rgba(0,0,0,.55),0 3px 12px rgba(0,0,0,.4);
+  --smudge-c:244,241,232;
+}
+body{background-color:var(--bg);background-image:var(--smudge);
+  background-attachment:fixed}
+::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+*{scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--muted) 55%,transparent) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{border-radius:99px;border:2px solid transparent;
+  background-clip:padding-box;
+  background-color:color-mix(in srgb,var(--muted) 55%,transparent)}
+
+/* ---- brand: chalk nib on its board, in both themes ---- */
+body[data-theme="chalk"] .logo-mark{background-color:#101218}
+.logo-mark{background-color:#0b0b0b;
+  background-image:var(--board-dust),var(--board-smudge);
+  background-size:29px 29px,43px 43px,cover,cover,cover;
+  border:1px solid rgba(244,241,232,.18);border-radius:13px;
+  box-shadow:0 10px 24px -10px rgba(0,0,0,.65),
+    inset 0 1px 0 rgba(244,241,232,.12)}
+.logo-mark svg{width:31px;height:31px;
+  filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}
+.logo h1{font-family:Caveat,"Segoe Print",cursive;font-size:32px;
+  font-weight:600;letter-spacing:.4px;line-height:1}
+.logo p{margin-top:1px}
+@media (max-width:760px){.logo h1{font-size:28px}}
+
+/* ---- chalk accent chrome ---- */
+.btn.primary{background:var(--accent);color:var(--accent-ink);
+  border-color:var(--accent);box-shadow:0 8px 20px -10px rgba(0,0,0,.55)}
+.lib-head{background-color:color-mix(in srgb,var(--panel) 88%,transparent);
+  background-image:var(--smudge);
+  box-shadow:0 10px 32px -14px rgba(0,0,0,.4)}
+.search:focus-within{border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.folder-chip.active{color:var(--ink);border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.tag-chip{color:var(--ink);
+  background:color-mix(in srgb,var(--accent) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+.nb-card:hover{border-color:color-mix(in srgb,var(--accent) 38%,var(--line));
+  box-shadow:0 4px 10px rgba(0,0,0,.14),0 24px 44px -18px rgba(0,0,0,.45)}
+.nb-cover .cover-shade{background:linear-gradient(transparent,rgba(5,5,5,.74))}
+.empty{border-color:color-mix(in srgb,var(--accent) 32%,var(--line));
+  background-image:var(--smudge)}
+.progress-fill{background:linear-gradient(90deg,
+  color-mix(in srgb,var(--accent) 50%,transparent),var(--accent))}
+.tabbar,.toolbar,.favbar,.ed-foot{background-image:var(--smudge)}
+.tab.active{box-shadow:inset 0 -2.5px 0 var(--accent)}
+.tool-btn.active,.fav-btn.active{color:var(--ink);
+  background:color-mix(in srgb,var(--accent) 11%,transparent);
+  box-shadow:inset 0 -2.5px 0 var(--accent)}
+.fav-btn svg{filter:drop-shadow(0 0 1.2px rgba(120,115,100,.55))}
+.thumb.current canvas{border-color:var(--accent);
+  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 60%,transparent),
+    0 3px 12px rgba(0,0,0,.35)}
+#stageWrap{background-color:var(--stage);
+  background-image:var(--dust),var(--smudge);
+  background-size:53px 53px,79px 79px,cover,cover,cover}
+#pageWrap,#v7Flow .v7-slot canvas.v7-snap{
+  box-shadow:0 24px 60px -18px rgba(0,0,0,.55),0 4px 16px rgba(0,0,0,.25)}
+#v7Flow .v7-slot .v7-pagenum{background:rgba(10,10,10,.66)}
+#v7Flow.book .v7-edge:hover{
+  background:linear-gradient(90deg,transparent,rgba(26,24,19,.12))}
+#v7Flow.book .v7-edge.right:hover{
+  background:linear-gradient(270deg,transparent,rgba(26,24,19,.12))}
+#textEditor{border-color:#3f3d38}
+.drop-overlay{border-color:var(--accent);color:var(--ink);
+  background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.modal,.ctx-menu{border:1px solid var(--line);background-image:var(--smudge)}
+.set-row .seg button.active{background:var(--accent);color:var(--accent-ink)}
+.switch i{background:color-mix(in srgb,var(--muted) 42%,var(--panel2))}
+.switch input:checked + i{background:var(--accent)}
+.switch input:checked + i::after{background:var(--accent-ink)}
+
+/* ---- floating surfaces stay chalkboard in both themes ---- */
+#toolPanel{background-color:var(--float);
+  background-image:var(--board-dust),var(--board-smudge);
+  background-size:53px 53px,79px 79px,cover,cover,cover;
+  border-color:rgba(244,241,232,.16)}
+#toolPanel input[type=range]{accent-color:#f4f1e8}
+.seg button.active{background:#f4f1e8;color:#101218}
+.pen-type.active,.shape-type.active{background:rgba(244,241,232,.1);
+  border-color:rgba(244,241,232,.55);color:#fff}
+.size-presets button.active{background:rgba(244,241,232,.1);
+  border-color:rgba(244,241,232,.55)}
+.smart-preview{background:rgba(163,157,144,.16)}
+.laser-preview{background:#101218;border:1px solid rgba(244,241,232,.12)}
+.toast{background:rgba(16,18,24,.96);color:#f4f1e8;
+  border:1px solid rgba(244,241,232,.2)}
+#v7ViewMenu{background-color:rgba(26,29,38,.98);
+  background-image:var(--board-smudge);color:#f4f1e8;
+  border-color:rgba(244,241,232,.18)}
+#v7ViewMenu .vm-head{color:#a39d90}
+#v7ViewMenu button{color:#efe9db}
+#v7ViewMenu button:hover:not(:disabled){background:rgba(244,241,232,.09)}
+#v7ViewMenu .vm-check{color:#f4f1e8}
+#v7ViewMenu .vm-ico{color:#cfc9b8}
+#v7ViewMenu .vm-lbl small,#v7ViewMenu .vm-key,#v7ViewMenu .vm-note{color:#a39d90}
+#v7ViewMenu .vm-sep{background:rgba(244,241,232,.14)}
+#v7ReadBar{background:rgba(16,18,24,.92);border-color:rgba(244,241,232,.2)}
+#v7ReadBar button{color:#f4f1e8}
+#v7ReadBar button:hover{background:rgba(244,241,232,.1)}
+#v7ReadBar .rb-page{color:#cfc9b8}
+#btnExitPresent{background:rgba(16,18,24,.88);color:#f4f1e8;
+  border-color:rgba(244,241,232,.3)}
+
+/* ---- floating tool wheel: the logo lives in the center ---- */
+.wheel-disc{background-color:#101218;
+  background-image:var(--board-dust),var(--board-smudge);
+  background-size:53px 53px,79px 79px,cover,cover,cover;
+  border-color:rgba(244,241,232,.2);
+  box-shadow:0 18px 48px rgba(0,0,0,.6),inset 0 0 0 14px #1a1d26,
+    inset 0 0 0 15px rgba(244,241,232,.07)}
+#toolWheel.collapsed .wheel-disc{
+  box-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 0 0 5px #1a1d26,
+    inset 0 0 0 6px rgba(244,241,232,.07)}
+.wheel-btn{color:#e9e4d6}
+.wheel-btn:hover{background:rgba(244,241,232,.1);color:#fff}
+.wheel-badge{background:#101218;color:#f4f1e8;
+  border-color:rgba(244,241,232,.4)}
+.wheel-center{background-color:#101218;background-image:var(--board-smudge);
+  border:2px solid rgba(244,241,232,.35);color:#f4f1e8;
+  box-shadow:0 6px 18px rgba(0,0,0,.55),
+    inset 0 0 0 3px rgba(244,241,232,.06)}
+.wheel-center .nib-mark{width:54%;height:54%;pointer-events:none;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+#toolWheel.collapsed .wheel-center .nib-mark{width:58%;height:58%}
+.wheel-tool-badge{position:absolute;bottom:2px;inset-inline-end:2px;
+  width:37%;height:37%;min-width:17px;min-height:17px;border-radius:50%;
+  border:1.5px solid rgba(244,241,232,.7);display:flex;align-items:center;
+  justify-content:center;pointer-events:none;
+  box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.wheel-tool-badge svg{width:64%;height:64%;pointer-events:none}
+.wheel-center .center-tri{inset-inline-end:8%;
+  border-inline-start-color:rgba(244,241,232,.85)}
+.wheel-act-row .wa-icon{background:#232733;color:#f4f1e8;
+  border:1px solid var(--line)}
+@media print{body{background:#fff;background-image:none}}
+</style>
+<script>
+"use strict";
+/* ============================================================
+   v9 Chalk Nib identity: the floating tool wheel carries the
+   logo. Its center becomes the chalkboard disc with the white
+   chalk nib; the current tool + ink color move to a small
+   badge in the corner so nothing functional is lost. Sector
+   grays become chalkboard grays and the active sector gets a
+   chalk outline. Pure decoration around buildWheel — drag,
+   collapse, long-press and activation are untouched.
+   ============================================================ */
+(function(){
+  if(typeof buildWheel !== "function") return;
+  var NIB_SVG = '<svg class="nib-mark" viewBox="0 0 48 48" aria-hidden="true">' +
+    '<path d="M24 43C19 34 13.5 27 11.8 20.5 10.6 15.8 12.4 10.8 16.2 8.6 ' +
+    '20 6.4 28 6.4 31.8 8.6c3.8 2.2 5.6 7.2 4.4 11.9C34.5 27 29 34 24 43Z" ' +
+    'fill="#f4f1e8"/>' +
+    '<path d="M20.8 20.6Q16.4 17.2 14.8 12.6M27.2 20.6q4.4-3.4 6-8" ' +
+    'fill="none" stroke="#0b0b0b" stroke-width="1.7" stroke-linecap="round" ' +
+    'opacity=".55"/>' +
+    '<circle cx="24" cy="23" r="3.1" fill="#0b0b0b"/>' +
+    '<path d="M24 26.4V41.2" stroke="#0b0b0b" stroke-width="2.1" ' +
+    'stroke-linecap="round"/></svg>';
+  var prevBuildWheel = buildWheel;
+  buildWheel = function(){
+    prevBuildWheel();
+    var host = document.getElementById("toolWheel");
+    if(!host || host.hidden) return;
+    host.querySelectorAll("svg.ring path").forEach(function(p){
+      var fill = (p.getAttribute("fill") || "").toLowerCase();
+      if(fill === "#262a35") p.setAttribute("fill", "#1a1d26");
+      else if(fill === "#2b2f3a") p.setAttribute("fill", "#232733");
+      else {
+        p.setAttribute("stroke", "rgba(244,241,232,.5)");
+        p.setAttribute("stroke-width", "1.5");
+      }
+    });
+    var center = host.querySelector(".wheel-center");
+    if(!center || center.querySelector(".nib-mark")) return;
+    var toolSvg = center.querySelector("svg");
+    var tri = center.querySelector(".center-tri");
+    var badge = document.createElement("span");
+    badge.className = "wheel-tool-badge";
+    badge.setAttribute("aria-hidden", "true");
+    if(toolSvg) badge.appendChild(toolSvg);
+    if(typeof inkColor === "string"){
+      badge.style.background = inkColor;
+      badge.style.color =
+        (typeof isDarkPaper === "function" && isDarkPaper(inkColor))
+          ? "#ffffff" : "#1a1813";
+    }
+    center.innerHTML = NIB_SVG;
+    center.appendChild(badge);
+    if(tri) center.appendChild(tri);
+    center.style.background = "";
+    center.style.color = "";
+  };
+  try{ buildWheel(); }catch(e){ /* editor not open yet; next build decorates */ }
+})();
+</script>
+
+<style>
+/* ================= v10: themes + pinned pen bar + Library Shelf =================
+   10 famous themes recolor the whole chrome through the existing
+   CSS variables (paper, ink, covers, highlighter stay untouched).
+   The main page is a Library Shelf: Folders as cards, then Recent
+   files as YouTube-playlist rows (Grid/List views optional). */
+:root{--float-accent:#f4f1e8;--float-accent-ink:#101218}
+#folderBar{display:none!important}
+#libSortLbl,#libSortSel{display:none!important}
+
+/* ---- non-chalk themes: floating surfaces follow the theme ---- */
+body[data-theme]:not([data-theme="chalk"]) #toolPanel{
+  background-image:var(--smudge);border-color:var(--float-line)}
+body[data-theme]:not([data-theme="chalk"]) #toolPanel input[type=range]{
+  accent-color:var(--float-accent)}
+body[data-theme]:not([data-theme="chalk"]) .seg button.active{
+  background:var(--float-accent);color:var(--float-accent-ink)}
+body[data-theme]:not([data-theme="chalk"]) .pen-type.active,
+body[data-theme]:not([data-theme="chalk"]) .shape-type.active{
+  background:color-mix(in srgb,var(--float-accent) 20%,var(--float2));
+  border-color:var(--float-accent);color:var(--float-ink)}
+body[data-theme]:not([data-theme="chalk"]) .size-presets button.active{
+  background:color-mix(in srgb,var(--float-accent) 20%,var(--float2));
+  border-color:var(--float-accent)}
+body[data-theme]:not([data-theme="chalk"]) .smart-preview{
+  background:color-mix(in srgb,var(--float-muted) 18%,transparent)}
+body[data-theme]:not([data-theme="chalk"]) .laser-preview{
+  background:var(--float);border:1px solid var(--float-line)}
+body[data-theme]:not([data-theme="chalk"]) .toast{
+  background:var(--float);color:var(--float-ink);border-color:var(--float-line)}
+body[data-theme]:not([data-theme="chalk"]) #v7ViewMenu{
+  background-color:var(--float);background-image:var(--smudge);
+  color:var(--float-ink);border-color:var(--float-line)}
+body[data-theme]:not([data-theme="chalk"]) #v7ViewMenu .vm-head,
+body[data-theme]:not([data-theme="chalk"]) #v7ViewMenu .vm-lbl small,
+body[data-theme]:not([data-theme="chalk"]) #v7ViewMenu .vm-key,
+body[data-theme]:not([data-theme="chalk"]) #v7ViewMenu .vm-note{color:var(--float-muted)}
+body[data-theme]:not([data-theme="chalk"]) #v7ViewMenu button{color:var(--float-ink)}
+body[data-theme]:not([data-theme="chalk"]) #v7ViewMenu button:hover:not(:disabled){
+  background:var(--float2)}
+body[data-theme]:not([data-theme="chalk"]) #v7ViewMenu .vm-check{color:var(--float-accent)}
+body[data-theme]:not([data-theme="chalk"]) #v7ViewMenu .vm-ico{color:var(--float-muted)}
+body[data-theme]:not([data-theme="chalk"]) #v7ViewMenu .vm-sep{background:var(--float-line)}
+body[data-theme]:not([data-theme="chalk"]) #v7ReadBar{
+  background:var(--float);border-color:var(--float-line)}
+body[data-theme]:not([data-theme="chalk"]) #v7ReadBar button{color:var(--float-ink)}
+body[data-theme]:not([data-theme="chalk"]) #v7ReadBar button:hover{background:var(--float2)}
+body[data-theme]:not([data-theme="chalk"]) #v7ReadBar .rb-page{color:var(--float-muted)}
+body[data-theme]:not([data-theme="chalk"]) #btnExitPresent{
+  background:var(--float);color:var(--float-ink);border-color:var(--float-line)}
+body[data-theme]:not([data-theme="chalk"]) .wheel-disc{
+  background-color:var(--float);background-image:var(--smudge);
+  border-color:var(--float-line);
+  box-shadow:0 18px 48px rgba(0,0,0,.55),inset 0 0 0 14px var(--float2),
+    inset 0 0 0 15px var(--float-line)}
+body[data-theme]:not([data-theme="chalk"]) #toolWheel.collapsed .wheel-disc{
+  box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 0 0 5px var(--float2),
+    inset 0 0 0 6px var(--float-line)}
+body[data-theme]:not([data-theme="chalk"]) .wheel-btn{color:var(--float-ink)}
+body[data-theme]:not([data-theme="chalk"]) .wheel-btn:hover{
+  background:color-mix(in srgb,var(--float-accent) 18%,transparent);color:var(--float-ink)}
+body[data-theme]:not([data-theme="chalk"]) .wheel-badge{
+  background:var(--float);color:var(--float-ink);border-color:var(--float-line)}
+body[data-theme]:not([data-theme="chalk"]) .wheel-center{
+  background-color:var(--float2);background-image:var(--smudge);
+  border-color:var(--float-line);color:var(--float-ink)}
+body[data-theme]:not([data-theme="chalk"]) .wheel-tool-badge{border-color:var(--float-line)}
+body[data-theme]:not([data-theme="chalk"]) .wheel-center .center-tri{
+  border-inline-start-color:var(--float-muted)}
+body[data-theme]:not([data-theme="chalk"]) .wheel-act-row .wa-icon{
+  background:var(--float);color:var(--float-ink);border:1px solid var(--float-line)}
+body[data-theme]:not([data-theme="chalk"]) #textEditor{border-color:var(--accent)}
+
+/* ================= iOS theme: exactly like iOS =================
+   SF typography, system colors, grouped inset lists with
+   hairline separators, blur materials on bars, green switches,
+   segmented controls, bottom-sheet panels with grabbers,
+   chevrons on rows, red destructive actions. Chrome only —
+   paper, ink, covers and highlighter are untouched. */
+body[data-theme="ios"]{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",
+    "Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;
+  letter-spacing:-.15px;background-image:none}
+body[data-theme="ios"] .logo h1{font-family:-apple-system,BlinkMacSystemFont,
+  "SF Pro Display","Segoe UI",sans-serif;font-size:28px;font-weight:700;
+  letter-spacing:-.4px}
+body[data-theme="ios"] .logo-mark{border-radius:12px;border:0;
+  box-shadow:0 4px 14px -4px rgba(0,0,0,.35)}
+body[data-theme="ios"] .logo p{color:var(--muted);font-size:13px}
+body[data-theme="ios"] h2{letter-spacing:-.35px}
+
+/* materials: nav / tab / tool bars */
+body[data-theme="ios"] .lib-head{
+  background:color-mix(in srgb,var(--panel) 72%,transparent);
+  background-image:none;border:.5px solid var(--line);border-radius:24px;
+  -webkit-backdrop-filter:blur(22px) saturate(1.8);
+  backdrop-filter:blur(22px) saturate(1.8);
+  box-shadow:0 8px 28px -12px rgba(0,0,0,.25)}
+body[data-theme="ios"] .tabbar,body[data-theme="ios"] .toolbar,
+body[data-theme="ios"] .favbar,body[data-theme="ios"] .ed-foot,
+body[data-theme="ios"] .rail,body[data-theme="ios"] #audioBar{
+  background:color-mix(in srgb,var(--panel) 78%,transparent);
+  background-image:none;
+  -webkit-backdrop-filter:blur(22px) saturate(1.8);
+  backdrop-filter:blur(22px) saturate(1.8);
+  border-color:var(--line)}
+body[data-theme="ios"] .tab{border-radius:9px 9px 0 0;font-weight:600}
+body[data-theme="ios"] .tab.active{background:var(--panel2);box-shadow:none;
+  border-color:transparent}
+body[data-theme="ios"] .tool-btn{border-radius:10px;font-weight:600}
+body[data-theme="ios"] .tool-btn.active{
+  background:color-mix(in srgb,var(--accent) 14%,transparent);
+  color:var(--accent);box-shadow:none}
+body[data-theme="ios"] .fav-btn{border-radius:10px}
+body[data-theme="ios"] .fav-btn.active{
+  background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:none}
+body[data-theme="ios"] .rail .icon-btn{border-radius:12px}
+body[data-theme="ios"] .icon-btn{border-radius:10px}
+body[data-theme="ios"] .ed-foot .page-ind{background:var(--panel2);
+  font-weight:700}
+body[data-theme="ios"] #thumbs{background:var(--panel)}
+body[data-theme="ios"] .thumb canvas{border-radius:8px}
+body[data-theme="ios"] .thumb.current canvas{border-color:var(--accent)}
+body[data-theme="ios"] #stageWrap{background-image:none}
+body[data-theme="ios"] #pageWrap,
+body[data-theme="ios"] #v7Flow .v7-slot canvas.v7-snap{
+  box-shadow:0 18px 44px -16px rgba(0,0,0,.4)}
+body[data-theme="ios"] #selActions{
+  background:color-mix(in srgb,var(--panel) 82%,transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(1.8);
+  backdrop-filter:blur(20px) saturate(1.8);
+  border:.5px solid var(--line);border-radius:16px}
+body[data-theme="ios"] #minimap{
+  background:color-mix(in srgb,var(--panel) 85%,transparent);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border:.5px solid var(--line);border-radius:16px}
+
+/* buttons */
+body[data-theme="ios"] .btn{background:var(--panel2);border-color:transparent;
+  border-radius:13px;font-weight:600;color:var(--ink);box-shadow:none}
+body[data-theme="ios"] .btn:hover{filter:brightness(.97)}
+body[data-theme="ios"] .btn.primary{background:var(--accent);color:#fff;
+  border-color:transparent;box-shadow:none;font-weight:650}
+body[data-theme="ios"] .btn.danger{background:var(--danger);color:#fff;
+  border-color:transparent}
+body[data-theme="ios"] .btn.ghost{background:transparent;color:var(--accent)}
+body[data-theme="ios"] .btn.ghost:hover{
+  background:color-mix(in srgb,var(--accent) 10%,transparent)}
+
+/* search fields + inputs */
+body[data-theme="ios"] .search,body[data-theme="ios"] .fd-search{
+  background:var(--panel2);border-color:transparent;border-radius:11px}
+body[data-theme="ios"] .search:focus-within,
+body[data-theme="ios"] .fd-search:focus-within{border-color:transparent;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
+body[data-theme="ios"] .modal input[type=text],
+body[data-theme="ios"] .modal select,body[data-theme="ios"] .modal textarea,
+body[data-theme="ios"] .disp-bar select,body[data-theme="ios"] .lib-tools select,
+body[data-theme="ios"] .favbar select{
+  background:var(--panel2);border-color:transparent;border-radius:11px}
+body[data-theme="ios"] .modal input[type=text]:focus,
+body[data-theme="ios"] .modal textarea:focus{border-color:transparent;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
+body[data-theme="ios"] input[type=range]{accent-color:var(--accent)}
+body[data-theme="ios"] input[type=checkbox]{accent-color:var(--accent)}
+
+/* segmented controls */
+body[data-theme="ios"] .seg,body[data-theme="ios"] .disp-seg{
+  background:var(--panel2);border-radius:9px;padding:2px;gap:2px}
+body[data-theme="ios"] .seg button,body[data-theme="ios"] .disp-seg button{
+  border-radius:7px;font-weight:600;color:var(--ink)}
+body[data-theme="ios"] .seg button.active,
+body[data-theme="ios"] .disp-seg button.active,
+body[data-theme="ios"] .set-row .seg button.active{
+  background:var(--panel);color:var(--ink);
+  box-shadow:0 2px 7px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.04)}
+body[data-theme="ios"].dark .seg button.active,
+body[data-theme="ios"].dark .disp-seg button.active,
+body[data-theme="ios"].dark .set-row .seg button.active{
+  background:#636366;color:#fff}
+body[data-theme="ios"] #toolPanel .seg{background:var(--float2)}
+body[data-theme="ios"] #toolPanel .seg button{color:var(--float-ink)}
+body[data-theme="ios"] #toolPanel .seg button.active{background:#636366;
+  color:#fff;box-shadow:0 2px 7px rgba(0,0,0,.35)}
+
+/* iOS green switches */
+body[data-theme="ios"] .switch{width:51px;height:31px}
+body[data-theme="ios"] .switch i{background:var(--panel2);
+  box-shadow:inset 0 0 0 .5px var(--line)}
+body[data-theme="ios"] .switch i::after{width:27px;height:27px;top:2px;
+  inset-inline-start:2px;background:#fff;
+  box-shadow:0 3px 8px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.05)}
+body[data-theme="ios"] .switch input:checked + i{background:#34c759;
+  box-shadow:none}
+body[data-theme="ios"] .switch input:checked + i::after{background:#fff}
+
+/* grouped inset lists: library */
+body[data-theme="ios"] .shelf-head h2{font-size:22px;font-weight:700}
+body[data-theme="ios"] .shelf-head .sh-ico{border-radius:9px;border:0;
+  background:var(--accent);color:#fff}
+body[data-theme="ios"] .fd-card{border-radius:20px;border:.5px solid var(--line);
+  box-shadow:none}
+body[data-theme="ios"] .fd-card::before{display:none}
+body[data-theme="ios"] .fd-card::after{display:none}
+body[data-theme="ios"] .fd-card:hover{transform:none;
+  background:color-mix(in srgb,var(--panel2) 55%,var(--panel))}
+body[data-theme="ios"] .fd-ico{border-radius:12px;box-shadow:none}
+body[data-theme="ios"] .fd-count{background:var(--panel2);border:0}
+body[data-theme="ios"] .fd-thumbs .fd-thumb{border-radius:10px;border:0}
+body[data-theme="ios"] .fd-new{border:1.5px dashed var(--line);border-radius:20px}
+body[data-theme="ios"] .disp-bar{background:var(--panel);
+  border:.5px solid var(--line);border-radius:16px;box-shadow:none}
+body[data-theme="ios"] .disp-toggle{background:var(--panel2);border:0;
+  border-radius:99px;color:var(--ink)}
+body[data-theme="ios"] .disp-toggle.active{color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 13%,transparent)}
+body[data-theme="ios"] .pl-list{background:var(--panel);
+  border:.5px solid var(--line);border-radius:20px;padding:4px 0;box-shadow:none}
+body[data-theme="ios"] .pl-row{border-radius:0;padding:10px 14px;position:relative}
+body[data-theme="ios"] .pl-row + .pl-row{box-shadow:inset 0 .5px 0 var(--line)}
+body[data-theme="ios"] .pl-row:hover{background:var(--panel2)}
+body[data-theme="ios"] .pl-row::after{content:"›";flex:none;color:var(--muted);
+  opacity:.55;font-size:21px;font-weight:500;line-height:1;padding-inline-start:2px}
+[dir=rtl] body[data-theme="ios"] .pl-row::after{content:"‹"}
+body[data-theme="ios"] .pl-thumb{border-radius:10px;border:0}
+body[data-theme="ios"] .pl-title{font-weight:650;letter-spacing:-.2px}
+body[data-theme="ios"] .pl-title:hover{color:var(--ink)}
+body[data-theme="ios"] .pl-card{border-radius:20px;border:.5px solid var(--line);
+  box-shadow:none}
+body[data-theme="ios"] .pl-card:hover{transform:none}
+body[data-theme="ios"] .tag-chip{color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 12%,transparent);border:0}
+body[data-theme="ios"] .type-chip{background:var(--panel2);border:0;
+  color:var(--ink);border-radius:99px}
+body[data-theme="ios"] .type-chip.active{background:var(--accent);color:#fff}
+body[data-theme="ios"] .fd-back{background:transparent;border:0;
+  color:var(--accent);padding-inline:4px;font-weight:600}
+body[data-theme="ios"] .fd-back:hover{background:transparent;opacity:.65}
+body[data-theme="ios"] .fd-view-head h2{font-size:24px;font-weight:700}
+body[data-theme="ios"] .shelf-empty{background:var(--panel);
+  border:.5px solid var(--line);border-radius:20px}
+body[data-theme="ios"] #searchResults{background:var(--panel);
+  border:.5px solid var(--line);border-radius:18px;box-shadow:none}
+body[data-theme="ios"] .sr-item{border-radius:10px}
+body[data-theme="ios"] .sr-item:hover{background:var(--panel2)}
+body[data-theme="ios"] .count-note{font-size:13px}
+
+/* grouped inset lists: settings + dialogs (sheets) */
+body[data-theme="ios"] .modal-back{background:rgba(0,0,0,.42)}
+body[data-theme="ios"] .modal{background:var(--bg);border:0;border-radius:26px;
+  box-shadow:0 24px 60px rgba(0,0,0,.35);padding-top:30px;position:relative}
+body[data-theme="ios"] .modal::before{content:"";position:absolute;top:9px;
+  left:50%;transform:translateX(-50%);width:38px;height:5px;border-radius:99px;
+  background:var(--muted);opacity:.45}
+body[data-theme="ios"] .modal h2{font-size:21px;font-weight:700}
+body[data-theme="ios"] .set-row{background:var(--panel);border:0;
+  border-radius:16px;padding:14px 15px;margin-bottom:12px}
+body[data-theme="ios"] .set-row:last-of-type{margin-bottom:0}
+body[data-theme="ios"] .wheel-set-head{font-size:16px;font-weight:700}
+body[data-theme="ios"] .sect-label{text-transform:none;letter-spacing:0;
+  font-size:13px}
+body[data-theme="ios"] .theme-card{border-radius:18px;border:.5px solid var(--line);
+  background:var(--panel)}
+body[data-theme="ios"] .theme-card.active{border-color:var(--accent);
+  box-shadow:0 0 0 1.5px var(--accent)}
+body[data-theme="ios"] .theme-prev{border-radius:12px;border:0}
+body[data-theme="ios"] .pin-list{background:var(--panel);border-radius:16px;
+  padding:4px 6px}
+body[data-theme="ios"] .pin-row{border-radius:0;padding:8px}
+body[data-theme="ios"] .pin-row + .pin-row{box-shadow:inset 0 .5px 0 var(--line)}
+body[data-theme="ios"] .pin-row:hover{background:transparent}
+body[data-theme="ios"] .pin-row .wa-icon{border-radius:10px;border:0;
+  background:var(--panel2);color:var(--ink)}
+body[data-theme="ios"] .wheel-act-row{border-radius:0}
+body[data-theme="ios"] .wheel-act-row .wa-icon{border-radius:10px;border:0;
+  background:var(--panel2);color:var(--ink)}
+body[data-theme="ios"] .pick-list button{background:var(--panel);border:0;
+  border-radius:14px}
+body[data-theme="ios"] .deck-row,body[data-theme="ios"] .card-row,
+body[data-theme="ios"] .rec-row{background:var(--panel);border:0;
+  border-radius:16px}
+body[data-theme="ios"] .flip-face{border-radius:22px;border:0;
+  background:var(--panel)}
+body[data-theme="ios"] .tpl-card{background:var(--panel);border:.5px solid var(--line);
+  border-radius:16px}
+body[data-theme="ios"] .tpl-card.active{border-color:var(--accent);
+  color:var(--accent);background:var(--panel)}
+body[data-theme="ios"] .progress-track{background:var(--panel2);border:0}
+body[data-theme="ios"] .progress-fill{background:var(--accent)}
+body[data-theme="ios"] .due-pill{background:var(--danger)}
+body[data-theme="ios"] .ok-pill{background:#34c759}
+body[data-theme="ios"] kbd{background:var(--panel2);border:0;border-radius:6px}
+
+/* floating tool panel = iOS sheet */
+body[data-theme="ios"] #toolPanel{
+  background:color-mix(in srgb,var(--float) 88%,transparent);
+  background-image:none;
+  -webkit-backdrop-filter:blur(26px) saturate(1.8);
+  backdrop-filter:blur(26px) saturate(1.8);
+  border:.5px solid var(--float-line);border-radius:26px;
+  padding-top:28px;box-shadow:0 24px 60px rgba(0,0,0,.42)}
+body[data-theme="ios"] #toolPanel::before{content:"";position:absolute;top:9px;
+  left:50%;transform:translateX(-50%);width:38px;height:5px;border-radius:99px;
+  background:var(--float-muted);opacity:.55}
+body[data-theme="ios"] .panel-sect{border-top:.5px solid var(--float-line)}
+body[data-theme="ios"] .pen-type,body[data-theme="ios"] .shape-type{
+  border-radius:14px}
+body[data-theme="ios"] .pen-type.active,body[data-theme="ios"] .shape-type.active{
+  background:color-mix(in srgb,var(--float-accent) 20%,transparent);
+  border-color:transparent;color:var(--float-ink)}
+body[data-theme="ios"] .size-presets button{border-radius:12px}
+body[data-theme="ios"] .size-presets button.active{
+  background:color-mix(in srgb,var(--float-accent) 20%,transparent);
+  border-color:transparent}
+body[data-theme="ios"] #toolPanel input[type=range]{
+  accent-color:var(--float-accent)}
+body[data-theme="ios"] .custom-color input[type=color]{border-radius:10px;
+  border:0;background:var(--float2)}
+
+/* context menu, view menu, read bar, toast = iOS materials */
+body[data-theme="ios"] .ctx-menu{
+  background:color-mix(in srgb,var(--panel) 86%,transparent);
+  background-image:none;
+  -webkit-backdrop-filter:blur(26px) saturate(1.8);
+  backdrop-filter:blur(26px) saturate(1.8);
+  border:.5px solid var(--line);border-radius:18px;
+  box-shadow:0 20px 50px rgba(0,0,0,.3);padding:5px}
+body[data-theme="ios"] .ctx-menu button{border-radius:11px;font-weight:550}
+body[data-theme="ios"] .ctx-menu button:hover:not(:disabled){
+  background:var(--panel2)}
+body[data-theme="ios"] .ctx-menu button.danger{color:var(--danger)}
+body[data-theme="ios"] .ctx-sep{background:var(--line);height:.5px}
+body[data-theme="ios"] #v7ViewMenu{
+  background:color-mix(in srgb,var(--float) 88%,transparent);
+  background-image:none;
+  -webkit-backdrop-filter:blur(26px) saturate(1.8);
+  backdrop-filter:blur(26px) saturate(1.8);
+  border:.5px solid var(--float-line);border-radius:20px}
+body[data-theme="ios"] #v7ViewMenu button{border-radius:11px;font-weight:550}
+body[data-theme="ios"] #v7ViewMenu .vm-check{color:var(--float-accent)}
+body[data-theme="ios"] #v7ReadBar{
+  background:color-mix(in srgb,var(--float) 85%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(1.8);
+  backdrop-filter:blur(22px) saturate(1.8);
+  border:.5px solid var(--float-line);border-radius:99px}
+body[data-theme="ios"] .toast{
+  background:color-mix(in srgb,var(--float) 88%,transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(1.8);
+  backdrop-filter:blur(20px) saturate(1.8);
+  color:var(--float-ink);border:.5px solid var(--float-line);
+  border-radius:99px;font-weight:600;padding:11px 22px}
+body[data-theme="ios"] #btnExitPresent{
+  background:color-mix(in srgb,var(--float) 85%,transparent);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  border:.5px solid var(--float-line);border-radius:99px}
+body[data-theme="ios"] .drop-overlay{border-color:var(--accent);
+  border-radius:26px;
+  background:color-mix(in srgb,var(--accent) 10%,transparent)}
+
+/* floating wheel = iOS material disc */
+body[data-theme="ios"] .wheel-disc{
+  background:color-mix(in srgb,var(--float) 88%,transparent);
+  background-image:none;
+  -webkit-backdrop-filter:blur(24px) saturate(1.8);
+  backdrop-filter:blur(24px) saturate(1.8);
+  border:.5px solid var(--float-line);
+  box-shadow:0 20px 50px rgba(0,0,0,.4),inset 0 0 0 14px var(--float2),
+    inset 0 0 0 14.5px var(--float-line)}
+body[data-theme="ios"] #toolWheel.collapsed .wheel-disc{
+  box-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 0 0 5px var(--float2),
+    inset 0 0 0 5.5px var(--float-line)}
+body[data-theme="ios"] .wheel-center{background:var(--float2);
+  background-image:none;border:.5px solid var(--float-line)}
+body[data-theme="ios"] .wheel-badge{background:var(--accent);color:#fff;
+  border:0}
+body[data-theme="ios"] .wheel-tool-badge{border-color:var(--float-line)}
+
+/* destructive + misc iOS details */
+body[data-theme="ios"] .nb-actions button.del{color:var(--danger)}
+body[data-theme="ios"] ::selection{
+  background:color-mix(in srgb,var(--accent) 30%,transparent)}
+body[data-theme="ios"] :focus-visible{outline-color:var(--accent)}
+@media (max-width:760px){
+  body[data-theme="ios"] .lib-head{border-radius:22px}
+  body[data-theme="ios"] .modal{border-radius:24px}
+  body[data-theme="ios"] .pl-row{padding:9px 11px}
+}
+
+/* ---- theme picker (settings) ---- */
+.theme-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:4px}
+.theme-card{text-align:start;border:1.5px solid var(--line);border-radius:15px;
+  padding:9px;background:var(--panel);transition:border-color .15s,transform .12s;min-height:0}
+.theme-card:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));
+  transform:translateY(-1px)}
+.theme-card.active{border-color:var(--accent);
+  box-shadow:0 0 0 1.5px var(--accent)}
+.theme-prev{border-radius:10px;padding:9px 10px;margin-bottom:8px;border:1px solid rgba(128,128,128,.25)}
+.theme-prev .tp-bar{height:9px;border-radius:5px;width:62%;margin-bottom:6px}
+.theme-prev .tp-line{height:6px;border-radius:3px;width:86%;margin-bottom:5px;opacity:.75}
+.theme-prev .tp-line.short{width:52%}
+.theme-prev .tp-dots{display:flex;gap:5px;margin-top:8px}
+.theme-prev .tp-dots i{width:15px;height:15px;border-radius:50%;flex:none;
+  border:1.5px solid rgba(255,255,255,.35)}
+.theme-card .th-name{display:flex;align-items:center;gap:6px;font-weight:750;
+  font-size:14px;color:var(--ink)}
+.theme-card .th-name .th-check{margin-inline-start:auto;color:var(--accent);
+  font-weight:900;display:none}
+.theme-card.active .th-check{display:inline}
+.theme-card .th-sub{font-size:12px;color:var(--muted);margin-top:1px}
+
+/* ---- pinned pen bar ---- */
+.pin-customize{flex:none;color:var(--muted)}
+.pin-customize:hover{color:var(--ink)}
+.tool-btn.pin-sep{border-inline-end:1px solid var(--line);border-radius:10px 0 0 10px;
+  margin-inline-end:8px;padding-inline-end:14px}
+[dir=ltr] .tool-btn.pin-sep{border-radius:0 10px 10px 0}
+.pin-row{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:11px;
+  border:1.5px solid transparent}
+.pin-row:hover{background:var(--panel2)}
+.pin-row.dragging{opacity:.45}
+.pin-row.drop-hint{border-color:var(--accent)}
+.pin-row .pin-grip{cursor:grab;color:var(--muted);flex:none;font-size:15px;
+  letter-spacing:1px;padding:4px 2px;user-select:none}
+.pin-row .pin-grip:active{cursor:grabbing}
+.pin-row .wa-icon{width:32px;height:32px;border-radius:50%;background:var(--float);
+  color:var(--float-ink);border:1px solid var(--float-line);
+  display:inline-flex;align-items:center;justify-content:center;flex:none}
+.pin-row .wa-icon svg{width:17px;height:17px}
+.pin-row .pin-label{flex:1;font-size:14px;font-weight:600;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pin-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);
+  flex:none;cursor:pointer}
+.pin-row .wa-move{width:30px;height:30px;min-height:30px;border-radius:8px;
+  color:var(--muted);display:inline-flex;align-items:center;justify-content:center;
+  font-size:14px;padding:0;flex:none}
+.pin-row .wa-move:hover{background:var(--line);color:var(--ink)}
+.pin-row .wa-move:disabled{opacity:.25;cursor:default}
+.pin-row.unpinned .pin-label{color:var(--muted)}
+
+/* ---- Library Shelf ---- */
+#nbGrid.shelf{display:block}
+.shelf-sect{margin:26px 0 6px}
+.shelf-sect:first-child{margin-top:14px}
+.shelf-head{display:flex;align-items:center;gap:10px;margin:0 2px 14px;flex-wrap:wrap}
+.shelf-head .sh-ico{width:34px;height:34px;border-radius:10px;flex:none;
+  background:color-mix(in srgb,var(--accent) 12%,var(--panel));
+  border:1px solid var(--line);display:inline-flex;align-items:center;
+  justify-content:center;color:var(--accent)}
+.shelf-head .sh-ico svg{width:19px;height:19px}
+.shelf-head h2{margin:0;font-size:19px;font-weight:800}
+.shelf-head .sh-count{color:var(--muted);font-size:13px;font-weight:650}
+.shelf-head .sh-spacer{flex:1}
+.shelf-head .btn{padding:7px 13px;font-size:13px}
+
+/* folder cards */
+.fd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:16px}
+.fd-card{position:relative;background:var(--panel);border:1px solid var(--line);
+  border-radius:18px;padding:16px 16px 14px;cursor:pointer;text-align:start;
+  box-shadow:0 2px 6px rgba(15,22,45,.05),0 16px 34px -22px rgba(15,22,45,.35);
+  transition:transform .16s ease,border-color .16s,box-shadow .16s;overflow:hidden}
+.fd-card::before{content:"";position:absolute;top:0;inset-inline:0;height:5px;
+  background:var(--fd-color,var(--accent))}
+.fd-card::after{content:"";position:absolute;bottom:0;inset-inline:14px;height:3px;
+  border-radius:99px;background:color-mix(in srgb,var(--fd-color,var(--accent)) 55%,transparent);
+  opacity:.5}
+.fd-card:hover{transform:translateY(-3px);
+  border-color:color-mix(in srgb,var(--fd-color,var(--accent)) 55%,var(--line));
+  box-shadow:0 6px 14px rgba(15,22,45,.08),0 26px 44px -20px rgba(15,22,45,.42)}
+.fd-top{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.fd-ico{width:38px;height:38px;border-radius:11px;flex:none;color:#fff;
+  background:linear-gradient(145deg,var(--fd-color,var(--accent)),
+    color-mix(in srgb,var(--fd-color,var(--accent)) 62%,#000));
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 7px 16px -7px var(--fd-color,var(--accent))}
+.fd-ico svg{width:21px;height:21px}
+.fd-count{font-size:12.5px;font-weight:800;color:var(--muted);
+  background:var(--panel2);border:1px solid var(--line);
+  padding:3px 10px;border-radius:99px;white-space:nowrap}
+.fd-edit{margin-inline-start:auto;width:32px;height:32px;min-height:32px;
+  border-radius:9px;color:var(--muted);display:inline-flex;align-items:center;
+  justify-content:center;opacity:0;transition:opacity .15s,background .15s}
+.fd-card:hover .fd-edit,.fd-edit:focus-visible{opacity:1}
+.fd-edit:hover{background:var(--panel2);color:var(--ink)}
+.fd-edit svg{width:16px;height:16px}
+.fd-thumbs{display:flex;gap:7px;height:64px;margin-bottom:12px}
+.fd-thumbs .fd-thumb{flex:1;border-radius:9px;overflow:hidden;position:relative;
+  background:var(--panel2);border:1px solid var(--line);min-width:0}
+.fd-thumbs .fd-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.fd-thumbs .fd-thumb.empty-thumb{display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:11.5px;font-weight:700;text-align:center;padding:4px;
+  background:color-mix(in srgb,var(--fd-color,var(--accent)) 9%,var(--panel2))}
+.fd-card h3{margin:0 0 3px;font-size:16.5px;font-weight:800;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-card p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.65;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-new{border:1.5px dashed var(--line);background:transparent;box-shadow:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;color:var(--muted);font-weight:750;font-size:14.5px;min-height:172px}
+.fd-new::before,.fd-new::after{display:none}
+.fd-new:hover{color:var(--ink);border-color:var(--accent);transform:translateY(-3px)}
+.fd-new .fd-plus{width:42px;height:42px;border-radius:50%;border:1.5px dashed currentColor;
+  display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}
+
+/* display control bar */
+.disp-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin:0 2px 12px;padding:9px 12px;background:var(--panel);
+  border:1px solid var(--line);border-radius:15px}
+.disp-bar .disp-lbl{font-size:12.5px;font-weight:800;color:var(--muted)}
+.disp-seg{display:flex;background:var(--panel2);border-radius:11px;padding:3px;gap:3px}
+.disp-seg button{display:inline-flex;align-items:center;gap:6px;border-radius:8px;
+  padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--muted);min-height:32px}
+.disp-seg button svg{width:16px;height:16px}
+.disp-seg button.active{background:var(--accent);color:var(--accent-ink)}
+.disp-bar select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:7px 9px;font-weight:650;font-size:13px;color:var(--ink);min-height:36px}
+.disp-toggle{display:inline-flex;align-items:center;gap:6px;border-radius:10px;
+  padding:7px 11px;font-size:12.5px;font-weight:700;color:var(--muted);
+  border:1px solid var(--line);background:var(--panel2);min-height:36px}
+.disp-toggle.active{color:var(--accent);
+  border-color:color-mix(in srgb,var(--accent) 55%,var(--line));
+  background:color-mix(in srgb,var(--accent) 11%,var(--panel2))}
+.disp-bar .disp-spacer{flex:1}
+
+/* playlist / list rows (YouTube playlist style) */
+.pl-list{display:flex;flex-direction:column;gap:2px;background:var(--panel);
+  border:1px solid var(--line);border-radius:18px;padding:8px;
+  box-shadow:0 2px 6px rgba(15,22,45,.05),0 16px 34px -24px rgba(15,22,45,.35)}
+.pl-row{display:flex;align-items:center;gap:14px;padding:9px 10px;border-radius:13px;
+  cursor:pointer;min-width:0;transition:background .13s}
+.pl-row:hover{background:var(--panel2)}
+.pl-index{width:26px;flex:none;text-align:center;color:var(--muted);
+  font-size:13px;font-weight:750;direction:ltr}
+.pl-thumb{position:relative;flex:none;width:168px;aspect-ratio:16/9;padding:0;
+  border-radius:12px;overflow:hidden;background:var(--panel2);
+  border:1px solid var(--line);min-height:0;display:block}
+.pl-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pl-thumb .pl-badge{position:absolute;bottom:6px;inset-inline-end:6px;
+  background:rgba(0,0,0,.78);color:#fff;font-size:11px;font-weight:800;
+  padding:2px 7px;border-radius:6px;line-height:1.5;white-space:nowrap}
+.pl-thumb .pl-type{position:absolute;top:6px;inset-inline-start:6px;
+  background:rgba(0,0,0,.62);color:#fff;font-size:10.5px;font-weight:800;
+  padding:2px 7px;border-radius:99px;letter-spacing:.3px;white-space:nowrap}
+.pl-thumb .pl-pin{position:absolute;top:6px;inset-inline-end:6px;
+  background:rgba(0,0,0,.62);color:#fff;font-size:11px;
+  padding:2px 7px;border-radius:99px;line-height:1.5}
+.pl-thumb .pl-deck-ico{width:100%;height:100%;display:flex;align-items:center;
+  justify-content:center;color:#fff}
+.pl-thumb .pl-deck-ico svg{width:40px;height:40px}
+.pl-main{flex:1;min-width:0}
+.pl-title{display:block;text-align:start;padding:0;min-height:0;font-size:16px;
+  font-weight:750;line-height:1.45;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pl-title:hover{color:var(--accent)}
+.pl-meta{margin:3px 0 0;color:var(--muted);font-size:12.5px;line-height:1.65;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-main .tag-row{margin-top:5px}
+.shelf.no-details .pl-meta,.shelf.no-details .pl-main .tag-row,
+.shelf.no-details .pl-card-meta{display:none}
+.pl-actions{display:flex;gap:2px;flex:none}
+.pl-actions button{opacity:0;transition:opacity .14s}
+.pl-row:hover .pl-actions button,.pl-row:focus-within .pl-actions button,
+.pl-card:hover .pl-actions button,.pl-card:focus-within .pl-actions button,
+.pl-actions button.always{opacity:1}
+.pl-actions button{width:36px;height:36px;min-height:36px;border-radius:10px;
+  color:var(--muted);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.pl-actions button:hover{background:var(--panel);color:var(--ink);
+  box-shadow:inset 0 0 0 1px var(--line)}
+.pl-actions button svg{width:18px;height:18px}
+@media (hover:none){.pl-actions button,.fd-edit{opacity:1}}
+/* compact density */
+.shelf.density-compact .pl-row{padding:5px 8px;gap:10px}
+.shelf.density-compact .pl-thumb{width:124px;border-radius:9px}
+.shelf.density-compact .pl-title{font-size:14.5px;-webkit-line-clamp:1}
+.shelf.density-compact .pl-meta{font-size:11.5px}
+/* list view: compact rows */
+.shelf.view-list .pl-row{padding:6px 10px;gap:11px}
+.shelf.view-list .pl-thumb{width:76px;aspect-ratio:16/10;border-radius:8px}
+.shelf.view-list .pl-thumb .pl-badge{font-size:9.5px;padding:1px 5px;bottom:4px;inset-inline-end:4px}
+.shelf.view-list .pl-thumb .pl-type{display:none}
+.shelf.view-list .pl-title{font-size:14.5px;-webkit-line-clamp:1}
+.shelf.view-list .pl-meta{font-size:12px;margin-top:1px}
+.shelf.view-list.density-compact .pl-thumb{width:56px}
+.shelf.view-list.density-compact .pl-row{padding:3px 8px}
+
+/* grid view cards */
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:16px}
+.shelf.density-compact .pl-grid{grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px}
+.pl-card{background:var(--panel);border:1px solid var(--line);border-radius:17px;
+  overflow:hidden;cursor:pointer;display:flex;flex-direction:column;
+  box-shadow:0 2px 6px rgba(15,22,45,.05),0 14px 30px -20px rgba(15,22,45,.35);
+  transition:transform .16s ease,border-color .16s,box-shadow .16s}
+.pl-card:hover{transform:translateY(-3px);
+  border-color:color-mix(in srgb,var(--accent) 42%,var(--line));
+  box-shadow:0 5px 12px rgba(15,22,45,.08),0 24px 42px -18px rgba(15,22,45,.42)}
+.pl-card .pl-thumb{width:100%;aspect-ratio:16/10;border:0;border-radius:0}
+.pl-card-body{padding:11px 13px 7px;flex:1;min-width:0}
+.pl-card .pl-title{font-size:15px}
+.pl-card-meta{margin:3px 0 0;color:var(--muted);font-size:12px;line-height:1.65;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-card .pl-actions{padding:2px 8px 9px;justify-content:flex-end}
+
+/* folder view */
+.fd-view-head{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:16px 2px 14px}
+.fd-back{display:inline-flex;align-items:center;gap:6px;font-weight:750;font-size:14px;
+  padding:8px 14px;border-radius:11px;background:var(--panel);border:1px solid var(--line)}
+.fd-back:hover{background:var(--panel2)}
+.fd-view-head h2{margin:0;font-size:21px;font-weight:850;display:flex;align-items:center;gap:10px;
+  min-width:0}
+.fd-view-head h2 .fd-dot{width:15px;height:15px;border-radius:50%;flex:none;
+  background:var(--fd-color,var(--accent));
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--fd-color,var(--accent)) 22%,transparent)}
+.fd-view-head .sh-count{color:var(--muted);font-size:13px;font-weight:650}
+.fd-view-head .sh-spacer{flex:1}
+.fd-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 12px}
+.type-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;
+  border-radius:99px;border:1.5px solid var(--line);background:var(--panel);
+  font-weight:700;font-size:13px;color:var(--muted);min-height:36px}
+.type-chip .cnt{font-size:11.5px;font-weight:800;opacity:.75}
+.type-chip:hover{color:var(--ink);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.type-chip.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.fd-search{flex:1 1 200px;display:flex;align-items:center;gap:8px;background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;padding:0 13px;min-height:40px}
+.fd-search svg{width:17px;height:17px;color:var(--muted);flex:none}
+.fd-search input{flex:1;border:0;background:none;outline:none;min-height:38px;
+  font-size:14.5px;min-width:0}
+.fd-search:focus-within{border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.shelf-empty{text-align:center;padding:52px 20px;color:var(--muted);
+  background:var(--panel);border:1.5px dashed var(--line);border-radius:18px}
+.shelf-empty h3{color:var(--ink);margin:0 0 7px;font-size:17.5px}
+.shelf-empty p{margin:0 0 16px;line-height:1.8;font-size:14px}
+.shelf-empty .row-btns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.shelf-more{display:flex;justify-content:center;margin-top:14px}
+
+@media (max-width:760px){
+  .fd-grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+  .fd-card{padding:13px 13px 11px}
+  .fd-thumbs{height:48px}
+  .fd-new{min-height:140px}
+  .pl-thumb{width:118px}
+  .shelf.density-compact .pl-thumb{width:96px}
+  .pl-index{display:none}
+  .pl-row{gap:10px;padding:7px 7px}
+  .pl-title{font-size:14.5px}
+  .pl-actions button{width:32px;height:32px;min-height:32px}
+  .pl-row .pl-actions button:not(.always){display:none}
+  .pl-grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+  .theme-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .disp-bar{gap:7px;padding:8px 9px}
+  .disp-seg button{padding:6px 8px}
+  .disp-seg button .disp-btn-lbl{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .fd-card,.pl-card,.theme-card{transition:none}
+  .fd-card:hover,.pl-card:hover,.theme-card:hover{transform:none}
+}
+body.reduce-motion .fd-card,body.reduce-motion .pl-card{transition:none}
+body.reduce-motion .fd-card:hover,body.reduce-motion .pl-card:hover{transform:none}
+</style>
+<script>
+"use strict";
+/* ============================================================
+   MyNotes v10 — Themes (10 famous), customizable pinned tools
+   in the top pen bar, and the Library Shelf main page:
+   Folders as cards + Recent as YouTube-playlist rows, with
+   Playlist / Grid / List views. Existing data untouched:
+   new settings fields are only added when missing, and the
+   favorite pen presets, paper styles, ink and covers are
+   never recolored by a theme.
+   ============================================================ */
+(function(){
+
+/* ---------- i18n ---------- */
+Object.assign(I18N.ar, {
+  v10Themes:"الثيمز 🎨",
+  v10ThemesHint:"اختار ثيم وهيتطبق على البرنامج كله فورًا — مرّر عليه للمعاينة، ودوس للتثبيت. الوضع الليلي/الفاتح شغال مع كل ثيم.",
+  v10PenBar:"شريط الأقلام اللي فوق (Pinned Tools)",
+  v10PenBarHint:"ثبّت الأدوات اللي عايزها في الشريط اللي فوق، شيل اللي مش محتاجه، ورتّبهم بالسحب أو الأسهم. كليك يمين على أي أداة فوق بيفتح التخصيص على طول.",
+  v10Customize:"خصّص الأدوات المثبتة",
+  v10Reset:"رجّع للوضع الافتراضي",
+  v10PinResetDone:"رجع شريط الأقلام للوضع الافتراضي",
+  v10PinnedCount:function(n){ return n + " أداة مثبتة فوق"; },
+  v10Display:"طريقة العرض في الرئيسية",
+  v10DisplayHint:"شكل عرض الملفات في «الأخيرة» وجوه الفولدرات، مع الترتيب والكثافة والتفاصيل.",
+  viewPlaylist:"بلاي ليست", viewGrid:"شبكة", viewList:"قائمة",
+  density:"الكثافة", densityComfort:"مريحة", densityCompact:"مضغوطة",
+  showDetails:"إظهار التفاصيل", sortPages:"عدد الصفحات",
+  shelfFolders:"الفولدرات", shelfRecent:"الأخيرة",
+  shelfAllFiles:"كل الملفات", shelfShowAll:function(n){ return "عرض الكل (" + n + ")"; },
+  shelfShowLess:"عرض أقل", shelfBack:"رجوع للرئيسية",
+  shelfFiles:function(n){ return n === 1 ? "ملف واحد" : n + " ملفات"; },
+  shelfEmptyFolder:"الفولدر ده فاضي لسه",
+  shelfEmptyFolderHint:"ضيف أول ملف فيه — كشكول جديد أو استورد PDF وهيتحط هنا على طول.",
+  shelfEmptyFilter:"مفيش ملفات مطابقة للفلتر ده",
+  shelfEmptyFilterHint:"جرّب نوع تاني أو امسح البحث اللي جوه الفولدر.",
+  shelfClearFilter:"امسح الفلتر",
+  shelfSearchInFolder:"دوّر جوه الفولدر…",
+  shelfLastOpened:"آخر فتح: ", shelfJustNow:"دلوقتي",
+  shelfMinAgo:function(n){ return "من " + n + " دقيقة"; },
+  shelfHourAgo:function(n){ return n === 1 ? "من ساعة" : "من " + n + " ساعات"; },
+  shelfDayAgo:function(n){ return n === 1 ? "امبارح" : "من " + n + " أيام"; },
+  shelfWeekAgo:function(n){ return n === 1 ? "من أسبوع" : "من " + n + " أسابيع"; },
+  typeNotebook:"كشكول", typePdf:"PDF", typeBoard:"وايت بورد",
+  typeFlashcards:"فلاش كاردز", typeAll:"الكل",
+  cardsCount:function(n){ return n === 1 ? "كارت واحد" : n + " كارت"; },
+  itemsCount:function(n){ return n + " عنصر"; },
+  dispView:"العرض", dispSort:"ترتيب"
+});
+Object.assign(I18N.en, {
+  v10Themes:"Themes 🎨",
+  v10ThemesHint:"Pick a theme and it applies to the whole app instantly — hover to preview, click to keep it. Dark/light works with every theme.",
+  v10PenBar:"Top pen bar (Pinned Tools)",
+  v10PenBarHint:"Pin the tools you want in the top bar, unpin the rest, and order them by dragging or with the arrows. Right-click any tool up top to customize instantly.",
+  v10Customize:"Customize pinned tools",
+  v10Reset:"Reset to default",
+  v10PinResetDone:"Pen bar reset to default",
+  v10PinnedCount:function(n){ return n + " tools pinned"; },
+  v10Display:"Main page display",
+  v10DisplayHint:"How files look in Recent and inside folders, plus sort, density and details.",
+  viewPlaylist:"Playlist", viewGrid:"Grid", viewList:"List",
+  density:"Density", densityComfort:"Comfortable", densityCompact:"Compact",
+  showDetails:"Show details", sortPages:"Page count",
+  shelfFolders:"Folders", shelfRecent:"Recent",
+  shelfAllFiles:"All files", shelfShowAll:function(n){ return "Show all (" + n + ")"; },
+  shelfShowLess:"Show less", shelfBack:"Back to main",
+  shelfFiles:function(n){ return n === 1 ? "1 file" : n + " files"; },
+  shelfEmptyFolder:"This folder is still empty",
+  shelfEmptyFolderHint:"Add its first file — a new notebook, or import a PDF and it lands here.",
+  shelfEmptyFilter:"No files match this filter",
+  shelfEmptyFilterHint:"Try another type, or clear the in-folder search.",
+  shelfClearFilter:"Clear filter",
+  shelfSearchInFolder:"Search inside folder…",
+  shelfLastOpened:"Last opened: ", shelfJustNow:"just now",
+  shelfMinAgo:function(n){ return n + " min ago"; },
+  shelfHourAgo:function(n){ return n === 1 ? "1 hour ago" : n + " hours ago"; },
+  shelfDayAgo:function(n){ return n === 1 ? "yesterday" : n + " days ago"; },
+  shelfWeekAgo:function(n){ return n === 1 ? "1 week ago" : n + " weeks ago"; },
+  typeNotebook:"Notebook", typePdf:"PDF", typeBoard:"Whiteboard",
+  typeFlashcards:"Flashcards", typeAll:"All",
+  cardsCount:function(n){ return n === 1 ? "1 card" : n + " cards"; },
+  itemsCount:function(n){ return n + " items"; },
+  dispView:"View", dispSort:"Sort"
+});
+I18N.ar.helpHtml = I18N.ar.helpHtml.replace("</ul>",
+  "<li><b>الثيمز:</b> 11 ثيم من <b>الإعدادات ← الثيمز</b> (Chalk Nib الأساسي، iOS، Dracula، Nord، Tokyo Night، Catppuccin، Gruvbox، One Dark، Monokai، Solarized، Rosé Pine) — مرّر للمعاينة ودوس للتثبيت، والليلي/الفاتح شغال مع الكل.</li>" +
+  "<li><b>شريط الأقلام اللي فوق:</b> خصّص الأدوات المثبتة من زرار التخصيص في آخر الشريط أو كليك يمين على أي أداة — ثبّت وشيل ورتّب بالسحب، وكل ده بيتحفظ. أقلام المفضلة الملونة زي ما هي.</li>" +
+  "<li><b>الرئيسية (Library Shelf):</b> الفولدرات كروت، و«الأخيرة» آخر ملفات فتحتها بشكل بلاي ليست يوتيوب. دوس على فولدر تشوف ملفاته مع فلتر بالنوع وبحث وترتيب، وبدّل طريقة العرض بين بلاي ليست وشبكة وقائمة من شريط العرض.</li></ul>");
+I18N.en.helpHtml = I18N.en.helpHtml.replace("</ul>",
+  "<li><b>Themes:</b> 11 themes in <b>Settings → Themes</b> (Chalk Nib default, iOS, Dracula, Nord, Tokyo Night, Catppuccin, Gruvbox, One Dark, Monokai, Solarized, Rosé Pine) — hover to preview, click to keep; dark/light works with all of them.</li>" +
+  "<li><b>Top pen bar:</b> customize its pinned tools from the customize button at the end of the bar, or right-click any tool — pin, unpin and drag to reorder; it all persists. The colored favorite pens stay as they are.</li>" +
+  "<li><b>Main page (Library Shelf):</b> folders as cards, and Recent shows your last opened files as a YouTube-style playlist. Open a folder to see its files with type filter, search and sort, and switch the display between Playlist, Grid and List from the display bar.</li></ul>");
+
+/* ---------- themes ---------- */
+/* palette order: bg, panel, panel2, ink, muted, line, accent, accent2,
+   accentInk, danger, stage, float, float2, floatInk, floatMuted,
+   floatLine, floatAccent, floatAccentInk */
+function P(a){
+  var keys = ["bg","panel","panel2","ink","muted","line","accent","accent2",
+    "accentInk","danger","stage","float","float2","floatInk","floatMuted",
+    "floatLine","floatAccent","floatAccentInk"];
+  var o = {};
+  keys.forEach(function(k, i){ o[k] = a[i]; });
+  var h = String(o.ink).replace("#", "");
+  o.smudgeC = parseInt(h.slice(0,2),16) + "," + parseInt(h.slice(2,4),16) +
+    "," + parseInt(h.slice(4,6),16);
+  return o;
+}
+var THEMES = [
+  { id:"chalk", name:"Chalk Nib", sub:{dark:"", light:""}, def:true,
+    swDark:{bg:"#101218",panel:"#232733",accent:"#f4f1e8",accent2:"#cfc9b8",ink:"#f4f1e8",muted:"#a7abb8"},
+    swLight:{bg:"#f3f0e8",panel:"#ece7da",accent:"#1a1813",accent2:"#55503f",ink:"#1a1813",muted:"#6e695c"} },
+  { id:"ios", name:"iOS", sub:{dark:"Dark", light:"Light"},
+    dark:P(["#000000","#1c1c1e","#2c2c2e","#ffffff","#98989f","#38383a","#0a84ff","#5e5ce6","#ffffff","#ff453a","#000000","#1c1c1e","#2c2c2e","#ffffff","#98989f","#38383a","#0a84ff","#ffffff"]),
+    light:P(["#f2f2f7","#ffffff","#e9e9ee","#000000","#6d6d72","#d1d1d6","#007aff","#5856d6","#ffffff","#ff3b30","#e5e5ea","#1c1c1e","#2c2c2e","#ffffff","#98989f","#38383a","#0a84ff","#ffffff"]) },
+  { id:"dracula", name:"Dracula", sub:{dark:"", light:"Alucard"},
+    dark:P(["#282a36","#343746","#3d4054","#f8f8f2","#a8acc4","#44475a","#bd93f9","#ff79c6","#282a36","#ff5555","#21222c","#21222c","#343746","#f8f8f2","#a8acc4","#44475a","#bd93f9","#282a36"]),
+    light:P(["#fffbeb","#ffffff","#f0e9d2","#1f1f1f","#6c664b","#ddd3b4","#644ac9","#a3144d","#ffffff","#cb3a2a","#f5efdb","#282a36","#343746","#f8f8f2","#a8acc4","#44475a","#bd93f9","#282a36"]) },
+  { id:"nord", name:"Nord", sub:{dark:"Polar Night", light:"Snow Storm"},
+    dark:P(["#2e3440","#3b4252","#434c5e","#eceff4","#a7b0c2","#4c566a","#88c0d0","#81a1c1","#2e3440","#bf616a","#262b35","#262b35","#3b4252","#eceff4","#a7b0c2","#4c566a","#88c0d0","#2e3440"]),
+    light:P(["#eceff4","#f7f9fc","#d8dee9","#2e3440","#5b6577","#c9d2e0","#5e81ac","#81a1c1","#ffffff","#bf616a","#e5e9f0","#2e3440","#3b4252","#eceff4","#a7b0c2","#4c566a","#88c0d0","#2e3440"]) },
+  { id:"tokyo", name:"Tokyo Night", sub:{dark:"Night", light:"Day"},
+    dark:P(["#1a1b26","#1f2335","#24283b","#c0caf5","#8b93b8","#2f354d","#7aa2f7","#bb9af7","#15161e","#f7768e","#16161e","#16161e","#24283b","#c0caf5","#8b93b8","#2f354d","#7aa2f7","#15161e"]),
+    light:P(["#e1e2e7","#f2f2f5","#d5d6db","#343b58","#6172a8","#c4c8da","#2e7de9","#9854f1","#ffffff","#f52a65","#d5d6db","#1a1b26","#24283b","#c0caf5","#8b93b8","#2f354d","#7aa2f7","#15161e"]) },
+  { id:"catppuccin", name:"Catppuccin", sub:{dark:"Mocha", light:"Latte"},
+    dark:P(["#1e1e2e","#262637","#313244","#cdd6f4","#a6adc8","#45475a","#cba6f7","#89b4fa","#1e1e2e","#f38ba8","#181825","#181825","#313244","#cdd6f4","#a6adc8","#45475a","#cba6f7","#1e1e2e"]),
+    light:P(["#eff1f5","#fafbfe","#dce0e8","#4c4f69","#6c6f85","#ccd0da","#8839ef","#1e66f5","#ffffff","#d20f39","#e6e9ef","#1e1e2e","#313244","#cdd6f4","#a6adc8","#45475a","#cba6f7","#1e1e2e"]) },
+  { id:"gruvbox", name:"Gruvbox", sub:{dark:"Dark", light:"Light"},
+    dark:P(["#282828","#32302f","#3c3836","#ebdbb2","#bdae93","#504945","#fabd2f","#fe8019","#282828","#fb4934","#1d2021","#1d2021","#3c3836","#ebdbb2","#bdae93","#504945","#fabd2f","#282828"]),
+    light:P(["#fbf1c7","#f9f5d7","#ebdbb2","#3c3836","#7c6f64","#d5c4a1","#b57614","#af3a03","#fff8e7","#9d0006","#f2e5bc","#282828","#3c3836","#ebdbb2","#bdae93","#504945","#fabd2f","#282828"]) },
+  { id:"onedark", name:"One Dark", sub:{dark:"", light:"One Light"},
+    dark:P(["#282c34","#2c313a","#3a3f4b","#d7dae0","#8b93a3","#3e4451","#61afef","#c678dd","#1b1f27","#e06c75","#21252b","#21252b","#2c313a","#d7dae0","#8b93a3","#3e4451","#61afef","#1b1f27"]),
+    light:P(["#fafafa","#ffffff","#eaeaeb","#383a42","#696c77","#d3d3d6","#4078f2","#a626a4","#ffffff","#e45649","#f0f0f1","#282c34","#3a3f4b","#d7dae0","#8b93a3","#3e4451","#61afef","#1b1f27"]) },
+  { id:"monokai", name:"Monokai", sub:{dark:"", light:"Light"},
+    dark:P(["#272822","#2f3129","#3e3d32","#f8f8f2","#b8b7a5","#49483e","#a6e22e","#f92672","#272822","#ff6188","#1e1f1a","#1e1f1a","#3e3d32","#f8f8f2","#b8b7a5","#49483e","#a6e22e","#272822"]),
+    light:P(["#f5f5f0","#ffffff","#e8e6df","#2d2a2e","#727072","#d9d7ce","#269d69","#e14775","#ffffff","#e14775","#efede6","#272822","#3e3d32","#f8f8f2","#b8b7a5","#49483e","#a6e22e","#272822"]) },
+  { id:"solarized", name:"Solarized", sub:{dark:"Dark", light:"Light"},
+    dark:P(["#002b36","#073642","#0a4252","#a8b8b8","#839496","#155263","#268bd2","#2aa198","#fdf6e3","#dc322f","#00212b","#00212b","#073642","#a8b8b8","#839496","#155263","#268bd2","#fdf6e3"]),
+    light:P(["#fdf6e3","#fffdf5","#eee8d5","#586e75","#657b83","#ddd6bf","#268bd2","#2aa198","#ffffff","#dc322f","#eee8d5","#073642","#0a4252","#a8b8b8","#839496","#155263","#268bd2","#fdf6e3"]) },
+  { id:"rosepine", name:"Rosé Pine", sub:{dark:"", light:"Dawn"},
+    dark:P(["#191724","#1f1d2e","#26233a","#e0def4","#908caa","#403d52","#c4a7e7","#ebbcba","#191724","#eb6f92","#16141f","#16141f","#26233a","#e0def4","#908caa","#403d52","#c4a7e7","#191724"]),
+    light:P(["#faf4ed","#fffaf3","#f2e9e1","#575279","#797593","#dfdad9","#907aa9","#d7827e","#ffffff","#b4637a","#f2e9e1","#191724","#26233a","#e0def4","#908caa","#403d52","#c4a7e7","#191724"]) }
+];
+var VAR_MAP = { bg:"--bg", panel:"--panel", panel2:"--panel2", ink:"--ink",
+  muted:"--muted", line:"--line", accent:"--accent", accent2:"--accent2",
+  accentInk:"--accent-ink", danger:"--danger", stage:"--stage",
+  float:"--float", float2:"--float2", floatInk:"--float-ink",
+  floatMuted:"--float-muted", floatLine:"--float-line",
+  floatAccent:"--float-accent", floatAccentInk:"--float-accent-ink",
+  smudgeC:"--smudge-c" };
+function themeById(id){
+  for(var i = 0; i < THEMES.length; i++) if(THEMES[i].id === id) return THEMES[i];
+  return THEMES[0];
+}
+function themePalette(id){
+  var th = themeById(id);
+  if(th.id === "chalk") return null;
+  return S().dark ? th.dark : th.light;
+}
+function themeSwatch(id){
+  var th = themeById(id);
+  if(th.id === "chalk") return S().dark ? th.swDark : th.swLight;
+  var p = themePalette(id);
+  return { bg:p.bg, panel:p.panel2, accent:p.accent, accent2:p.accent2,
+    ink:p.ink, muted:p.muted };
+}
+function applyPalette(id){
+  var th = themeById(id);
+  document.body.dataset.theme = th.id;
+  var pal = themePalette(th.id);
+  Object.keys(VAR_MAP).forEach(function(k){
+    if(pal && pal[k]) document.body.style.setProperty(VAR_MAP[k], pal[k]);
+    else document.body.style.removeProperty(VAR_MAP[k]);
+  });
+}
+var prevApplyThemeV10 = applyTheme;
+applyTheme = function(){
+  prevApplyThemeV10();
+  normalizeV10();
+  applyPalette(S().theme);
+  refreshThemeCards();
+  var host = $("toolWheel");
+  if(host && !host.hidden) buildWheel();
+};
+
+/* wheel sectors follow the theme (v9 paints chalk grays first) */
+var prevBuildWheelV10 = buildWheel;
+buildWheel = function(){
+  prevBuildWheelV10();
+  var pal = themePalette(S().theme || "chalk");
+  if(!pal) return;
+  var host = $("toolWheel");
+  if(!host || host.hidden) return;
+  host.querySelectorAll("svg.ring path").forEach(function(p){
+    var fill = (p.getAttribute("fill") || "").toLowerCase();
+    if(fill === "#1a1d26") p.setAttribute("fill", pal.float2);
+    else if(fill === "#232733") p.setAttribute("fill", pal.panel2);
+    else {
+      p.setAttribute("stroke", pal.floatAccent);
+      p.setAttribute("stroke-width", "1.5");
+    }
+  });
+};
+
+/* ---------- settings normalization ---------- */
+var PIN_CATALOG = ["hand","select","freeform","pen:fountain","pen:ball",
+  "pen:brush","pen:pencil","pen:marker","pen:calligraphy","highlighter",
+  "shape","text","image","insert","measure","laser","eraser","colors",
+  "undo","redo","addPage","zoomIn","zoomOut"];
+var PIN_DEFAULT = ["hand","select","freeform","shape","text","measure",
+  "insert","laser","eraser","colors"];
+function normalizeV10(){
+  var s = state.settings || (state.settings = {});
+  if(!THEMES.some(function(th){ return th.id === s.theme; })) s.theme = "chalk";
+  if(!Array.isArray(s.pinnedTools)) s.pinnedTools = PIN_DEFAULT.slice();
+  s.pinnedTools = s.pinnedTools.filter(function(id, i){
+    return PIN_CATALOG.indexOf(id) >= 0 && s.pinnedTools.indexOf(id) === i;
+  });
+  if(["playlist","grid","list"].indexOf(s.shelfView) < 0) s.shelfView = "playlist";
+  if(["comfortable","compact"].indexOf(s.shelfDensity) < 0)
+    s.shelfDensity = "comfortable";
+  if(s.shelfDetails == null) s.shelfDetails = true;
+}
+var prevNormalizeV5 = normalizeV5;
+normalizeV5 = function(){
+  var keep = S().libSort;
+  prevNormalizeV5();
+  if(keep === "pages") S().libSort = "pages";
+};
+var prevApplySettingsV10 = applySettingsToVars;
+applySettingsToVars = function(){ prevApplySettingsV10(); normalizeV10(); };
+
+/* ---------- pinned pen bar ---------- */
+function pinLabel(id){
+  if(id.indexOf("pen:") === 0) return t("pen_" + id.slice(4));
+  if(id === "freeform") return t("freeform");
+  if(id === "measure") return t("tool_ruler");
+  if(id === "insert") return t("insert");
+  if(id === "colors") return t("colors");
+  if(id === "undo") return t("undo");
+  if(id === "redo") return t("redo");
+  if(id === "addPage") return t("act_addPage");
+  if(id === "zoomIn") return t("act_zoomIn");
+  if(id === "zoomOut") return t("act_zoomOut");
+  return t("tool_" + id);
+}
+function pinIcon(id){
+  if(id.indexOf("pen:") === 0) return PEN_ICONS[id.slice(4)];
+  if(id === "freeform") return PEN_ICONS[S().penType] || PEN_ICONS.fountain;
+  if(id === "measure") return toolDefSvg("ruler");
+  if(id === "insert") return EXTRA_ICONS.insert;
+  if(EXTRA_ICONS[id]) return EXTRA_ICONS[id];
+  return toolDefSvg(id);
+}
+function pinCaret(id){
+  return ["freeform","shape","measure","insert","laser","eraser",
+    "highlighter"].indexOf(id) >= 0 || id.indexOf("pen:") === 0;
+}
+function pinActive(id){
+  if(["hand","select","freeform","shape","text","measure","insert",
+      "laser","eraser"].indexOf(id) >= 0) return groupActive(id);
+  if(id.indexOf("pen:") === 0)
+    return tool === "pen" && S().penType === id.slice(4);
+  if(id === "highlighter") return tool === "highlighter";
+  if(id === "colors") return openPanelKind === "color";
+  return false;
+}
+function pinActivate(id, btn){
+  panelAnchor = btn.getBoundingClientRect();
+  if(["hand","select","freeform","shape","text","measure","insert",
+      "laser","eraser"].indexOf(id) >= 0){ groupAction(id, btn); return; }
+  if(id.indexOf("pen:") === 0){
+    if(pinActive(id)){
+      if(openPanelKind === "pen") closePanel(); else openPanel("pen");
+    } else {
+      S().penType = id.slice(4);
+      setTool("pen"); closePanel();
+    }
+    return;
+  }
+  if(id === "highlighter"){
+    if(tool === "highlighter"){
+      if(openPanelKind === "pen") closePanel(); else openPanel("pen");
+    } else { setTool("highlighter"); closePanel(); }
+    return;
+  }
+  if(id === "image"){ $("imageInput").click(); return; }
+  if(id === "undo"){ applyHistory(undoStack, redoStack); return; }
+  if(id === "redo"){ applyHistory(redoStack, undoStack); return; }
+  if(id === "addPage"){ addPage(); return; }
+  if(id === "zoomIn"){ setZoom(zoom * 1.25); return; }
+  if(id === "zoomOut"){ setZoom(zoom / 1.25); return; }
+}
+var colorGroupEl = null;
+buildToolbar = function(){
+  normalizeV10();
+  var tg = $("toolGroup"); if(!tg) return;
+  var colorBtn = $("btnColor");
+  if(colorBtn && !colorGroupEl && colorBtn.parentNode !== tg)
+    colorGroupEl = colorBtn.parentNode;
+  if(colorGroupEl) colorGroupEl.style.display = "none";
+  tg.innerHTML = "";
+  var pinned = S().pinnedTools;
+  pinned.forEach(function(id, idx){
+    if(id === "colors"){
+      colorBtn.hidden = false;
+      colorBtn.className = "tool-btn" + (pinActive("colors") ? " active" : "") +
+        ((idx < pinned.length - 1) ? "" : "");
+      var dot = $("colorDot");
+      if(dot) dot.style.background = inkColor;
+      colorBtn.title = t("colors");
+      colorBtn.setAttribute("aria-label", t("colors"));
+      colorBtn.oncontextmenu = function(e){
+        e.preventDefault(); openPinCustomize();
+      };
+      tg.appendChild(colorBtn);
+      return;
+    }
+    var b = document.createElement("button");
+    b.type = "button";
+    var sep = (id === "select" || id === "measure") && idx < pinned.length - 1;
+    b.className = "tool-btn" + (pinActive(id) ? " active" : "") +
+      (sep ? " pin-sep" : "");
+    b.innerHTML = svgIcon(pinIcon(id)) + '<span class="lbl">' +
+      esc(pinLabel(id)) + "</span>" +
+      (pinCaret(id) ? '<span class="caret">▾</span>' : "");
+    b.title = pinLabel(id);
+    b.setAttribute("aria-label", pinLabel(id));
+    b.setAttribute("data-pin-id", id);
+    b.addEventListener("click", function(){ pinActivate(id, b); });
+    b.addEventListener("contextmenu", function(e){
+      e.preventDefault(); openPinCustomize();
+    });
+    tg.appendChild(b);
+  });
+  if(pinned.indexOf("colors") < 0 && colorBtn){
+    colorBtn.hidden = true;
+    tg.appendChild(colorBtn);
+  }
+  var cust = $("btnPinCustomize");
+  if(cust){
+    cust.title = t("v10Customize");
+    cust.setAttribute("aria-label", t("v10Customize"));
+    var lbl = cust.querySelector(".lbl");
+    if(lbl) lbl.textContent = L("تخصيص", "Customize");
+  }
+  origUpdateSizeUI();
+  buildFavorites();
+  buildWheel();
+};
+
+/* customize modal: pin/unpin + drag or arrows to reorder */
+var pinModalEl = null;
+function ensurePinModal(){
+  if(pinModalEl) return pinModalEl;
+  pinModalEl = document.createElement("div");
+  pinModalEl.className = "modal-back";
+  pinModalEl.id = "pinModal";
+  pinModalEl.hidden = true;
+  pinModalEl.innerHTML =
+    '<div class="modal" role="dialog" aria-modal="true">' +
+    "<h2></h2><p class=\"pin-hint\"></p><div class=\"pin-list\"></div>" +
+    '<div class="modal-actions">' +
+    '<button class="btn" type="button" data-pin-reset></button>' +
+    '<button class="btn primary" type="button" data-pin-done></button>' +
+    "</div></div>";
+  document.body.appendChild(pinModalEl);
+  pinModalEl.addEventListener("pointerdown", function(e){
+    if(e.target === pinModalEl) pinModalEl.hidden = true;
+  });
+  pinModalEl.querySelector("[data-pin-done]").addEventListener("click",
+    function(){ pinModalEl.hidden = true; });
+  pinModalEl.querySelector("[data-pin-reset]").addEventListener("click",
+    function(){
+      S().pinnedTools = PIN_DEFAULT.slice();
+      save(); buildToolbar(); buildPinList();
+      toast(t("v10PinResetDone"));
+    });
+  return pinModalEl;
+}
+function buildPinList(){
+  var modal = ensurePinModal();
+  modal.querySelector("h2").textContent = t("v10PenBar");
+  modal.querySelector(".pin-hint").textContent = t("v10PenBarHint");
+  modal.querySelector("[data-pin-reset]").textContent = t("v10Reset");
+  modal.querySelector("[data-pin-done]").textContent = t("done");
+  var list = modal.querySelector(".pin-list");
+  var scroll = modal.querySelector(".modal").scrollTop;
+  list.innerHTML = "";
+  var pinned = S().pinnedTools;
+  var ordered = pinned.concat(PIN_CATALOG.filter(function(id){
+    return pinned.indexOf(id) < 0;
+  }));
+  var dragId = null;
+  ordered.forEach(function(id){
+    var isPinned = pinned.indexOf(id) >= 0;
+    var idx = pinned.indexOf(id);
+    var row = document.createElement("div");
+    row.className = "pin-row" + (isPinned ? "" : " unpinned");
+    row.setAttribute("data-pin-row", id);
+    row.innerHTML =
+      '<span class="pin-grip" aria-hidden="true">' +
+        (isPinned ? "⠿" : "") + "</span>" +
+      '<input type="checkbox"' + (isPinned ? " checked" : "") +
+        ' aria-label="' + esc(pinLabel(id)) + '">' +
+      '<span class="wa-icon">' + svgIcon(pinIcon(id)) + "</span>" +
+      '<span class="pin-label">' + esc(pinLabel(id)) + "</span>";
+    if(isPinned){
+      row.draggable = true;
+      row.addEventListener("dragstart", function(e){
+        dragId = id;
+        row.classList.add("dragging");
+        try{ e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", id); }catch(err){}
+      });
+      row.addEventListener("dragend", function(){
+        dragId = null;
+        list.querySelectorAll(".pin-row").forEach(function(r){
+          r.classList.remove("dragging", "drop-hint");
+        });
+      });
+      [["↑", -1, idx === 0], ["↓", 1, idx === pinned.length - 1]]
+        .forEach(function(def){
+          var mv = document.createElement("button");
+          mv.type = "button"; mv.className = "wa-move";
+          mv.textContent = def[0]; mv.disabled = def[2];
+          mv.setAttribute("aria-label", def[0]);
+          mv.addEventListener("click", function(){
+            var j = idx + def[1];
+            var tmp = pinned[j]; pinned[j] = pinned[idx]; pinned[idx] = tmp;
+            save(); buildToolbar(); buildPinList();
+          });
+          row.appendChild(mv);
+        });
+    }
+    row.addEventListener("dragover", function(e){
+      if(!dragId || dragId === id) return;
+      e.preventDefault();
+      row.classList.add("drop-hint");
+    });
+    row.addEventListener("dragleave", function(){
+      row.classList.remove("drop-hint");
+    });
+    row.addEventListener("drop", function(e){
+      e.preventDefault();
+      row.classList.remove("drop-hint");
+      if(!dragId || dragId === id) return;
+      var from = pinned.indexOf(dragId);
+      if(from < 0) return;
+      pinned.splice(from, 1);
+      var to = pinned.indexOf(id);
+      if(to < 0) pinned.push(dragId);
+      else pinned.splice(to, 0, dragId);
+      dragId = null;
+      save(); buildToolbar(); buildPinList();
+    });
+    row.querySelector("input").addEventListener("change", function(){
+      if(this.checked){
+        if(pinned.indexOf(id) < 0) pinned.push(id);
+      } else {
+        S().pinnedTools = pinned.filter(function(x){ return x !== id; });
+      }
+      save(); buildToolbar(); buildPinList();
+    });
+    list.appendChild(row);
+  });
+  modal.querySelector(".modal").scrollTop = scroll;
+}
+function openPinCustomize(){
+  normalizeV10();
+  ensurePinModal();
+  buildPinList();
+  pinModalEl.hidden = false;
+}
+
+/* ---------- settings: themes + pen bar + display ---------- */
+function refreshThemeCards(){
+  document.querySelectorAll(".theme-card").forEach(function(card){
+    var id = card.getAttribute("data-theme-id");
+    var th = themeById(id);
+    var sw = themeSwatch(id);
+    var prev = card.querySelector(".theme-prev");
+    if(prev){
+      prev.style.background = sw.bg;
+      prev.querySelector(".tp-bar").style.background = sw.accent;
+      prev.querySelectorAll(".tp-line").forEach(function(ln){
+        ln.style.background = sw.muted;
+      });
+      var dots = prev.querySelectorAll(".tp-dots i");
+      [sw.accent, sw.accent2, sw.ink, sw.panel].forEach(function(c, i){
+        if(dots[i]) dots[i].style.background = c;
+      });
+    }
+    var sub = card.querySelector(".th-sub");
+    if(sub){
+      var v = S().dark ? th.sub.dark : th.sub.light;
+      sub.textContent = th.def ? L("الثيم الأساسي", "Default theme")
+        : (v || (S().dark ? L("الوضع الليلي", "Dark") : L("الوضع الفاتح", "Light")));
+    }
+    card.classList.toggle("active", S().theme === id);
+  });
+}
+var prevBuildSettingsV10 = buildSettings;
+buildSettings = function(){
+  prevBuildSettingsV10();
+  normalizeV10();
+  var body = $("settingsBody");
+  var modal = document.querySelector("#settingsModal .modal");
+
+  var disp = document.createElement("div");
+  disp.className = "set-row";
+  disp.innerHTML = '<div class="wheel-set-head">' + esc(t("v10Display")) +
+    '</div><p class="wheel-set-hint">' + esc(t("v10DisplayHint")) + "</p>";
+  disp.appendChild(segRow("dispView",
+    [{ value:"playlist", label:"viewPlaylist" },
+     { value:"grid", label:"viewGrid" },
+     { value:"list", label:"viewList" }],
+    S().shelfView, function(v){
+      S().shelfView = v; save(); buildSettings(); renderLibrary();
+    }));
+  disp.appendChild(segRow("density",
+    [{ value:"comfortable", label:"densityComfort" },
+     { value:"compact", label:"densityCompact" }],
+    S().shelfDensity, function(v){
+      S().shelfDensity = v; save(); buildSettings(); renderLibrary();
+    }));
+  disp.appendChild(segRow("libSort",
+    [{ value:"recent", label:"sortRecent" },
+     { value:"name", label:"sortName" },
+     { value:"created", label:"sortCreated" },
+     { value:"pages", label:"sortPages" }],
+    S().libSort || "recent", function(v){
+      S().libSort = v; save(); buildSettings(); renderLibrary();
+    }));
+  disp.appendChild(switchRow("showDetails", null, S().shelfDetails !== false,
+    function(on){ S().shelfDetails = on; save(); renderLibrary(); }));
+
+  var pen = document.createElement("div");
+  pen.className = "set-row";
+  pen.innerHTML = '<div class="wheel-set-head">' + esc(t("v10PenBar")) +
+    '</div><p class="wheel-set-hint">' + esc(t("v10PenBarHint")) + "</p>" +
+    '<p class="wheel-set-hint">' +
+    esc(t("v10PinnedCount")(S().pinnedTools.length)) + "</p>";
+  var custBtn = document.createElement("button");
+  custBtn.type = "button"; custBtn.className = "btn primary";
+  custBtn.textContent = "📌 " + t("v10Customize");
+  custBtn.addEventListener("click", openPinCustomize);
+  pen.appendChild(custBtn);
+  var resetBtn = document.createElement("button");
+  resetBtn.type = "button"; resetBtn.className = "btn";
+  resetBtn.style.marginInlineStart = "8px";
+  resetBtn.textContent = t("v10Reset");
+  resetBtn.addEventListener("click", function(){
+    S().pinnedTools = PIN_DEFAULT.slice();
+    save(); buildToolbar(); buildSettings();
+    toast(t("v10PinResetDone"));
+  });
+  pen.appendChild(resetBtn);
+
+  var thSect = document.createElement("div");
+  thSect.className = "set-row";
+  thSect.innerHTML = '<div class="wheel-set-head">' + esc(t("v10Themes")) +
+    '</div><p class="wheel-set-hint">' + esc(t("v10ThemesHint")) + "</p>";
+  var grid = document.createElement("div");
+  grid.className = "theme-grid";
+  THEMES.forEach(function(th){
+    var card = document.createElement("button");
+    card.type = "button";
+    card.className = "theme-card" + (S().theme === th.id ? " active" : "");
+    card.setAttribute("data-theme-id", th.id);
+    card.innerHTML =
+      '<div class="theme-prev"><div class="tp-bar"></div>' +
+      '<div class="tp-line"></div><div class="tp-line short"></div>' +
+      '<div class="tp-dots"><i></i><i></i><i></i><i></i></div></div>' +
+      '<span class="th-name">' + esc(th.name) +
+      '<span class="th-check">✓</span></span>' +
+      '<div class="th-sub"></div>';
+    card.addEventListener("mouseenter", function(){ applyPalette(th.id); });
+    card.addEventListener("focus", function(){ applyPalette(th.id); });
+    card.addEventListener("mouseleave", function(){ applyPalette(S().theme); });
+    card.addEventListener("blur", function(){ applyPalette(S().theme); });
+    card.addEventListener("click", function(){
+      S().theme = th.id;
+      save(); applyPalette(th.id);
+      var host = $("toolWheel");
+      if(host && !host.hidden) buildWheel();
+      var scroll = modal ? modal.scrollTop : 0;
+      buildSettings();
+      if(modal) modal.scrollTop = scroll;
+    });
+    grid.appendChild(card);
+  });
+  thSect.appendChild(grid);
+
+  body.insertBefore(disp, body.firstChild);
+  body.insertBefore(pen, body.firstChild);
+  body.insertBefore(thSect, body.firstChild);
+  refreshThemeCards();
+};
+
+/* ---------- Library Shelf ---------- */
+var shelfFolder = null; /* null = home | "all" | "none" | folderId */
+var folderType = "all";
+var folderQuery = "";
+var recentExpanded = false;
+var refocusFolderSearch = false;
+
+var ICO = {
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+  inbox:'<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',
+  edit:'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+  move:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9.5 13.5 12 16l2.5-2.5"/>',
+  pin:'<path d="M9 4h6l-1 7 3.5 3.5H6.5L10 11z"/><path d="M12 14.5V21"/>',
+  dots:'<circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/>',
+  cards:'<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/>',
+  play:'<path d="M7 4.5v15l13-7.5z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  playlist:'<path d="M4 6h13M4 10h13M4 14h7"/><path d="m15 13.5 6 3.5-6 3.5z"/>',
+  grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/>',
+  sliders:'<path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/>'
+};
+function nbType(nb){
+  if(isBoard(nb)) return "board";
+  if(nb.kind === "pdf") return "pdf";
+  return "notebook";
+}
+function typeLabel(type){
+  return t(type === "pdf" ? "typePdf" : type === "board" ? "typeBoard"
+    : type === "flashcards" ? "typeFlashcards" : "typeNotebook");
+}
+function relTime(ts){
+  if(!ts) return "";
+  var diff = Date.now() - ts;
+  if(diff < 90 * 1000) return t("shelfJustNow");
+  var min = Math.round(diff / 60000);
+  if(min < 60) return t("shelfMinAgo")(min);
+  var hr = Math.round(min / 60);
+  if(hr < 24) return t("shelfHourAgo")(hr);
+  var day = Math.round(hr / 24);
+  if(day < 7) return t("shelfDayAgo")(day);
+  if(day < 35) return t("shelfWeekAgo")(Math.round(day / 7));
+  return fmtDate(ts);
+}
+function itemOfNb(nb){
+  return { kind:"nb", nb:nb, title:nb.title, type:nbType(nb),
+    created:nb.created || 0, opened:nb.lastOpened || nb.updated || 0,
+    updated:nb.updated || 0, pinned:!!nb.pinned,
+    count:isBoard(nb) ? (nb.pages[0] ? nb.pages[0].items.length : 0)
+      : nb.pages.length };
+}
+function itemOfDeck(deck){
+  var nb = nbById(deck.nbId);
+  return { kind:"deck", deck:deck, nb:nb, title:deck.title,
+    type:"flashcards", created:deck.created || 0,
+    opened:deck.created || 0, updated:deck.created || 0,
+    pinned:false, count:deck.cards.length };
+}
+function sortItems(items){
+  var mode = S().libSort || "recent";
+  return items.slice().sort(function(a, b){
+    if(a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    if(mode === "name")
+      return String(a.title).localeCompare(String(b.title),
+        lang === "ar" ? "ar" : "en");
+    if(mode === "created") return b.created - a.created;
+    if(mode === "pages") return b.count - a.count;
+    return b.opened - a.opened;
+  });
+}
+function nbsInFolder(fid){
+  return state.notebooks.filter(function(nb){
+    if(fid === "all") return true;
+    if(fid === "none") return !nb.folderId;
+    return nb.folderId === fid;
+  });
+}
+function itemsInFolder(fid){
+  var items = nbsInFolder(fid).map(itemOfNb);
+  (state.decks || []).forEach(function(deck){
+    var nb = nbById(deck.nbId);
+    var inFolder = fid === "all" ||
+      (fid === "none" ? (!nb || !nb.folderId) : (nb && nb.folderId === fid));
+    if(inFolder) items.push(itemOfDeck(deck));
+  });
+  return items;
+}
+function itemBadge(item){
+  if(item.type === "flashcards") return t("cardsCount")(item.count);
+  if(item.type === "board") return t("itemsCount")(item.count);
+  return item.count + " " + (item.count === 1 ? t("pages1") : t("pagesN"));
+}
+function itemMeta(item, showFolder){
+  var parts = [typeLabel(item.type), itemBadge(item)];
+  if(item.kind === "deck"){
+    var due = dueCards(item.deck).length;
+    parts.push(due ? t("dueToday")(due) : t("allCaughtUp"));
+    if(item.nb) parts.push(item.nb.title);
+  } else {
+    if(showFolder){
+      var f = folderById(item.nb.folderId);
+      if(f) parts.push("📁 " + f.name);
+    }
+    parts.push(t("shelfLastOpened") + relTime(item.opened));
+  }
+  return parts.join(" • ");
+}
+function openItem(item){
+  if(item.kind === "deck"){
+    openDecks(item.deck.nbId || null);
+    deckView = { mode:"cards", deckId:item.deck.id,
+      filterNbId:item.deck.nbId || null };
+    renderDecks();
+    return;
+  }
+  openNotebook(item.nb.id);
+}
+function deckMenu(deck, x, y){
+  showCtxMenu(x, y, [
+    { head:deck.title },
+    { icon:"🎴", label:t("cards"), fn:function(){
+        openItem(itemOfDeck(deck)); } },
+    { icon:"▶️", label:t("study"), disabled:!deck.cards.length,
+      fn:function(){ startStudy(deck, false); } },
+    { sep:true },
+    { icon:"🗑️", label:t("del"), danger:true, fn:function(){
+        confirmAction(t("delDeckTitle")(deck.title), t("delDeckText"),
+          function(){
+            state.decks = state.decks.filter(function(d){
+              return d.id !== deck.id;
+            });
+            save(); renderLibrary(); toast(t("tDeckDeleted"));
+          }); } }
+  ]);
+}
+function actionBtn(icon, label, fn, always){
+  var b = document.createElement("button");
+  b.type = "button";
+  if(always) b.className = "always";
+  b.innerHTML = svgIcon(icon);
+  b.title = label; b.setAttribute("aria-label", label);
+  b.addEventListener("click", function(e){
+    e.stopPropagation(); fn(e);
+  });
+  return b;
+}
+function itemActions(item){
+  var box = document.createElement("div");
+  box.className = "pl-actions";
+  if(item.kind === "deck"){
+    box.appendChild(actionBtn(ICO.play, t("study"), function(){
+      if(item.deck.cards.length) startStudy(item.deck, false);
+    }));
+    box.appendChild(actionBtn(ICO.cards, t("cards"), function(){
+      openItem(item);
+    }));
+    box.appendChild(actionBtn(ICO.dots, t("flashcards"), function(e){
+      deckMenu(item.deck, e.clientX, e.clientY);
+    }, true));
+    return box;
+  }
+  var nb = item.nb;
+  box.appendChild(actionBtn(ICO.pin,
+    nb.pinned ? L("إلغاء التثبيت", "Unpin") : L("تثبيت فوق", "Pin to top"),
+    function(){
+      nb.pinned = !nb.pinned; save(); renderLibrary();
+      toast(nb.pinned ? L("اتثبت فوق 📌", "Pinned 📌")
+        : L("اتشال التثبيت", "Unpinned"));
+    }));
+  box.appendChild(actionBtn(ICO.edit, t("rename"), function(){
+    openNbModal("edit", nb);
+  }));
+  box.appendChild(actionBtn(ICO.move, t("moveToFolder"), function(){
+    openMoveModal(nb);
+  }));
+  box.appendChild(actionBtn(ICO.dots, nb.title, function(e){
+    nbCardMenu(nb, e.clientX, e.clientY);
+  }, true));
+  return box;
+}
+function itemThumb(item){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "pl-thumb";
+  b.setAttribute("aria-label", item.title);
+  if(item.nb){
+    var img = document.createElement("img");
+    img.className = "nb-thumb-img"; img.alt = "";
+    img.src = nbThumbDataUrl(item.nb);
+    b.appendChild(img);
+  } else {
+    var ico = document.createElement("span");
+    ico.className = "pl-deck-ico";
+    ico.style.background = "linear-gradient(145deg,var(--accent),var(--accent2))";
+    ico.innerHTML = svgIcon(ICO.cards);
+    b.appendChild(ico);
+  }
+  var type = document.createElement("span");
+  type.className = "pl-type";
+  type.textContent = item.type === "pdf" ? "PDF" : typeLabel(item.type);
+  b.appendChild(type);
+  if(item.pinned){
+    var pin = document.createElement("span");
+    pin.className = "pl-pin"; pin.textContent = "📌";
+    b.appendChild(pin);
+  }
+  var badge = document.createElement("span");
+  badge.className = "pl-badge";
+  badge.textContent = itemBadge(item);
+  b.appendChild(badge);
+  b.addEventListener("click", function(e){
+    e.stopPropagation(); openItem(item);
+  });
+  return b;
+}
+function buildItemEl(item, index, showFolder){
+  var view = S().shelfView || "playlist";
+  if(view === "grid"){
+    var card = document.createElement("div");
+    card.className = "pl-card";
+    card.appendChild(itemThumb(item));
+    var body = document.createElement("div");
+    body.className = "pl-card-body";
+    body.innerHTML = '<button type="button" class="pl-title">' +
+      esc(item.title) + '</button><p class="pl-card-meta">' +
+      esc(itemMeta(item, showFolder)) + "</p>";
+    body.querySelector(".pl-title").addEventListener("click", function(e){
+      e.stopPropagation(); openItem(item);
+    });
+    card.appendChild(body);
+    card.appendChild(itemActions(item));
+    card.addEventListener("click", function(){ openItem(item); });
+    if(item.kind === "nb") card.addEventListener("contextmenu", function(e){
+      e.preventDefault(); nbCardMenu(item.nb, e.clientX, e.clientY);
+    });
+    return card;
+  }
+  var row = document.createElement("div");
+  row.className = "pl-row";
+  var idx = document.createElement("span");
+  idx.className = "pl-index";
+  idx.textContent = String(index + 1);
+  row.appendChild(idx);
+  row.appendChild(itemThumb(item));
+  var main = document.createElement("div");
+  main.className = "pl-main";
+  main.innerHTML = '<button type="button" class="pl-title">' +
+    esc(item.title) + '</button><p class="pl-meta">' +
+    esc(itemMeta(item, showFolder)) + "</p>" +
+    ((item.kind === "nb" && (item.nb.tags || []).length)
+      ? '<div class="tag-row">' + item.nb.tags.map(function(tag){
+          return '<span class="tag-chip">#' + esc(tag) + "</span>";
+        }).join("") + "</div>"
+      : "");
+  main.querySelector(".pl-title").addEventListener("click", function(e){
+    e.stopPropagation(); openItem(item);
+  });
+  row.appendChild(main);
+  row.appendChild(itemActions(item));
+  row.addEventListener("click", function(){ openItem(item); });
+  if(item.kind === "nb") row.addEventListener("contextmenu", function(e){
+    e.preventDefault(); nbCardMenu(item.nb, e.clientX, e.clientY);
+  });
+  return row;
+}
+function buildItemList(items, showFolder){
+  var view = S().shelfView || "playlist";
+  var box = document.createElement("div");
+  box.className = view === "grid" ? "pl-grid" : "pl-list";
+  items.forEach(function(item, i){
+    box.appendChild(buildItemEl(item, i, showFolder));
+  });
+  return box;
+}
+function displayBar(){
+  var bar = document.createElement("div");
+  bar.className = "disp-bar";
+  var lbl = document.createElement("span");
+  lbl.className = "disp-lbl"; lbl.textContent = t("dispView");
+  bar.appendChild(lbl);
+  var seg = document.createElement("div");
+  seg.className = "disp-seg";
+  [["playlist", ICO.playlist, "viewPlaylist"],
+   ["grid", ICO.grid, "viewGrid"],
+   ["list", ICO.list, "viewList"]].forEach(function(def){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = S().shelfView === def[0] ? "active" : "";
+    b.innerHTML = svgIcon(def[1]) + '<span class="disp-btn-lbl">' +
+      esc(t(def[2])) + "</span>";
+    b.title = t(def[2]); b.setAttribute("aria-label", t(def[2]));
+    b.addEventListener("click", function(){
+      S().shelfView = def[0]; save(); renderLibrary();
+    });
+    seg.appendChild(b);
+  });
+  bar.appendChild(seg);
+  var spacer = document.createElement("span");
+  spacer.className = "disp-spacer";
+  bar.appendChild(spacer);
+  var sortLbl = document.createElement("span");
+  sortLbl.className = "disp-lbl"; sortLbl.textContent = t("dispSort");
+  bar.appendChild(sortLbl);
+  var sel = document.createElement("select");
+  sel.setAttribute("aria-label", t("libSort"));
+  [["recent","sortRecent"],["name","sortName"],
+   ["created","sortCreated"],["pages","sortPages"]].forEach(function(def){
+    var o = document.createElement("option");
+    o.value = def[0]; o.textContent = t(def[1]);
+    sel.appendChild(o);
+  });
+  sel.value = S().libSort || "recent";
+  sel.addEventListener("change", function(){
+    S().libSort = sel.value; save(); renderLibrary();
+  });
+  bar.appendChild(sel);
+  var dens = document.createElement("button");
+  dens.type = "button";
+  dens.className = "disp-toggle" +
+    (S().shelfDensity === "compact" ? " active" : "");
+  dens.textContent = t(S().shelfDensity === "compact"
+    ? "densityCompact" : "densityComfort");
+  dens.title = t("density");
+  dens.addEventListener("click", function(){
+    S().shelfDensity = S().shelfDensity === "compact"
+      ? "comfortable" : "compact";
+    save(); renderLibrary();
+  });
+  bar.appendChild(dens);
+  var det = document.createElement("button");
+  det.type = "button";
+  det.className = "disp-toggle" + (S().shelfDetails !== false ? " active" : "");
+  det.textContent = t("showDetails");
+  det.addEventListener("click", function(){
+    S().shelfDetails = S().shelfDetails === false;
+    save(); renderLibrary();
+  });
+  bar.appendChild(det);
+  return bar;
+}
+function shelfHead(icon, title, countText){
+  var head = document.createElement("div");
+  head.className = "shelf-head";
+  head.innerHTML = '<span class="sh-ico">' + svgIcon(icon) + "</span>" +
+    "<h2>" + esc(title) + "</h2>" +
+    (countText ? '<span class="sh-count">' + esc(countText) + "</span>" : "") +
+    '<span class="sh-spacer"></span>';
+  return head;
+}
+function folderCard(fid, name, color, icon){
+  var nbs = nbsInFolder(fid);
+  var items = itemsInFolder(fid);
+  var card = document.createElement("div");
+  card.className = "fd-card";
+  card.setAttribute("role", "button");
+  card.tabIndex = 0;
+  card.style.setProperty("--fd-color", color);
+  var last = items.reduce(function(m, it){
+    return Math.max(m, it.opened || 0);
+  }, 0);
+  var breakdown = [];
+  ["pdf","board","flashcards"].forEach(function(type){
+    var n = items.filter(function(it){ return it.type === type; }).length;
+    if(n) breakdown.push(n + " " + typeLabel(type));
+  });
+  var top = document.createElement("div");
+  top.className = "fd-top";
+  top.innerHTML = '<span class="fd-ico">' + svgIcon(icon) + "</span>" +
+    '<span class="fd-count">' + esc(t("shelfFiles")(items.length)) + "</span>";
+  if(fid !== "all" && fid !== "none"){
+    var ed = document.createElement("button");
+    ed.type = "button"; ed.className = "fd-edit";
+    ed.innerHTML = svgIcon(ICO.edit);
+    ed.title = t("editFolder"); ed.setAttribute("aria-label", t("editFolder"));
+    ed.addEventListener("click", function(e){
+      e.stopPropagation(); openFolderModal(folderById(fid));
+    });
+    top.appendChild(ed);
+  }
+  card.appendChild(top);
+  var thumbs = document.createElement("div");
+  thumbs.className = "fd-thumbs";
+  var preview = sortItems(nbs.map(itemOfNb)).slice(0, 3);
+  if(preview.length){
+    preview.forEach(function(item){
+      var th = document.createElement("span");
+      th.className = "fd-thumb";
+      var img = document.createElement("img");
+      img.className = "nb-thumb-img"; img.alt = "";
+      img.src = nbThumbDataUrl(item.nb);
+      th.appendChild(img);
+      thumbs.appendChild(th);
+    });
+  } else {
+    var empty2 = document.createElement("span");
+    empty2.className = "fd-thumb empty-thumb";
+    empty2.textContent = t("shelfEmptyFolder");
+    thumbs.appendChild(empty2);
+  }
+  card.appendChild(thumbs);
+  var h = document.createElement("h3");
+  h.textContent = name;
+  card.appendChild(h);
+  var p = document.createElement("p");
+  p.textContent = breakdown.concat(last
+    ? [t("shelfLastOpened") + relTime(last)] : []).join(" • ") || "—";
+  card.appendChild(p);
+  function open(){
+    shelfFolder = fid;
+    folderType = "all"; folderQuery = "";
+    renderLibrary();
+    $("library").scrollIntoView({ block:"start" });
+  }
+  card.addEventListener("click", open);
+  card.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); }
+  });
+  card.addEventListener("contextmenu", function(e){
+    if(fid === "all" || fid === "none") return;
+    e.preventDefault();
+    showCtxMenu(e.clientX, e.clientY, [
+      { head:name },
+      { icon:"📁", label:t("open"), fn:open },
+      { icon:"✏️", label:t("editFolder"),
+        fn:function(){ openFolderModal(folderById(fid)); } }
+    ]);
+  });
+  return card;
+}
+function emptyBox(title, hint, buttons){
+  var box = document.createElement("div");
+  box.className = "shelf-empty";
+  box.innerHTML = "<h3>" + esc(title) + "</h3><p>" + esc(hint) + "</p>";
+  if(buttons && buttons.length){
+    var row = document.createElement("div");
+    row.className = "row-btns";
+    buttons.forEach(function(def){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn" + (def.primary ? " primary" : "");
+      b.textContent = def.label;
+      b.addEventListener("click", def.fn);
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+  }
+  return box;
+}
+function fillShelfThumbs(queue){
+  if(!queue.length) return;
+  var imgs = document.querySelectorAll("#nbGrid .nb-thumb-img");
+  var prevThumb = nbThumbDataUrl;
+  var i = 0;
+  function chunk(deadline){
+    while(i < queue.length &&
+          (!deadline || deadline.timeRemaining() > 6 || i === 0)){
+      var img = imgs[i];
+      if(img && img.isConnected){
+        v7ThumbDefer = false;
+        img.src = prevThumb(queue[i]);
+      }
+      i++;
+      if(i >= 4 && !deadline) break;
+    }
+    if(i < queue.length){
+      if(window.requestIdleCallback)
+        requestIdleCallback(chunk, { timeout:900 });
+      else setTimeout(function(){ chunk(null); }, 60);
+    }
+  }
+  requestAnimationFrame(function(){ chunk(null); });
+}
+
+renderLibrary = function(){
+  normalizeV4(); normalizeV10();
+  if(typeof renderTabs === "function") renderTabs();
+  if(shelfFolder && shelfFolder !== "all" && shelfFolder !== "none" &&
+     !folderById(shelfFolder)) shelfFolder = null;
+  activeFolder = shelfFolder === null ? "all" : shelfFolder;
+  var q = $("searchInput").value.trim().toLowerCase();
+  renderSearchResults(q);
+  var grid = $("nbGrid");
+  grid.className = "shelf view-" + S().shelfView +
+    " density-" + S().shelfDensity +
+    (S().shelfDetails === false ? " no-details" : "");
+  grid.innerHTML = "";
+  $("countNote").innerHTML = t("countNote")(state.notebooks.length);
+
+  v7ThumbQueue = [];
+  v7ThumbDefer = S().lazyLoad !== false;
+  try{
+
+  if(q){
+    var matched = sortItems(state.notebooks.filter(function(nb){
+      if(nb.title.toLowerCase().indexOf(q) >= 0) return true;
+      return (nb.tags || []).some(function(tag){
+        return tag.toLowerCase().indexOf(q) >= 0;
+      });
+    }).map(itemOfNb));
+    var sect = document.createElement("div");
+    sect.className = "shelf-sect";
+    sect.appendChild(shelfHead(ICO.search, t("searchResults"),
+      t("shelfFiles")(matched.length)));
+    if(matched.length) sect.appendChild(buildItemList(matched, true));
+    else sect.appendChild(emptyBox(t("noResults"), t("emptySearchHint"), []));
+    grid.appendChild(sect);
+    return;
+  }
+
+  if(shelfFolder === null){
+    /* ---- Folders ---- */
+    var fSect = document.createElement("div");
+    fSect.className = "shelf-sect";
+    var fHead = shelfHead(ICO.folder, t("shelfFolders"),
+      String((state.folders || []).length));
+    var newFolderBtn = document.createElement("button");
+    newFolderBtn.type = "button"; newFolderBtn.className = "btn";
+    newFolderBtn.textContent = "+ " + t("newFolder");
+    newFolderBtn.addEventListener("click", function(){
+      openFolderModal(null);
+    });
+    fHead.appendChild(newFolderBtn);
+    fSect.appendChild(fHead);
+    var fdGrid = document.createElement("div");
+    fdGrid.className = "fd-grid";
+    fdGrid.appendChild(folderCard("all", t("shelfAllFiles"),
+      themePalette(S().theme) ? themePalette(S().theme).accent : "#55503f",
+      ICO.layers));
+    (state.folders || []).forEach(function(f){
+      fdGrid.appendChild(folderCard(f.id, f.name, f.color, ICO.folder));
+    });
+    if(nbsInFolder("none").length)
+      fdGrid.appendChild(folderCard("none", t("unfiled"), "#8a8578", ICO.inbox));
+    var newCard = document.createElement("button");
+    newCard.type = "button"; newCard.className = "fd-card fd-new";
+    newCard.innerHTML = '<span class="fd-plus">+</span><span>' +
+      esc(t("newFolder")) + "</span>";
+    newCard.addEventListener("click", function(){ openFolderModal(null); });
+    fdGrid.appendChild(newCard);
+    fSect.appendChild(fdGrid);
+    grid.appendChild(fSect);
+
+    /* ---- Recent ---- */
+    var rSect = document.createElement("div");
+    rSect.className = "shelf-sect";
+    var allRecent = sortItems(state.notebooks.map(itemOfNb));
+    rSect.appendChild(shelfHead(ICO.clock, t("shelfRecent"),
+      t("shelfFiles")(allRecent.length)));
+    rSect.appendChild(displayBar());
+    if(!allRecent.length){
+      rSect.appendChild(emptyBox(t("emptyLib"), t("emptyLibHint"), [
+        { label:t("newNotebook"), primary:true,
+          fn:function(){ openNbModal("create"); } },
+        { label:t("importPdf"),
+          fn:function(){ $("pdfInput").click(); } }
+      ]));
+    } else {
+      var limit = recentExpanded ? allRecent.length : 12;
+      rSect.appendChild(buildItemList(allRecent.slice(0, limit), true));
+      if(allRecent.length > 12){
+        var more = document.createElement("div");
+        more.className = "shelf-more";
+        var moreBtn = document.createElement("button");
+        moreBtn.type = "button"; moreBtn.className = "btn";
+        moreBtn.textContent = recentExpanded
+          ? t("shelfShowLess") : t("shelfShowAll")(allRecent.length);
+        moreBtn.addEventListener("click", function(){
+          recentExpanded = !recentExpanded; renderLibrary();
+        });
+        more.appendChild(moreBtn);
+        rSect.appendChild(more);
+      }
+    }
+    grid.appendChild(rSect);
+    return;
+  }
+
+  /* ---- inside a folder ---- */
+  var fid = shelfFolder;
+  var folder = fid !== "all" && fid !== "none" ? folderById(fid) : null;
+  var fName = fid === "all" ? t("shelfAllFiles")
+    : fid === "none" ? t("unfiled") : folder.name;
+  var fColor = folder ? folder.color
+    : (themePalette(S().theme) ? themePalette(S().theme).accent : "#55503f");
+  var allItems = itemsInFolder(fid);
+
+  var head = document.createElement("div");
+  head.className = "fd-view-head";
+  head.style.setProperty("--fd-color", fColor);
+  var back = document.createElement("button");
+  back.type = "button"; back.className = "fd-back";
+  back.textContent = (lang === "ar" ? "→ " : "← ") + t("shelfBack");
+  back.addEventListener("click", function(){
+    shelfFolder = null; folderType = "all"; folderQuery = "";
+    renderLibrary();
+  });
+  head.appendChild(back);
+  var title = document.createElement("h2");
+  title.innerHTML = '<span class="fd-dot"></span><span>' + esc(fName) +
+    '</span><span class="sh-count">' +
+    esc(t("shelfFiles")(allItems.length)) + "</span>";
+  head.appendChild(title);
+  var spacer = document.createElement("span");
+  spacer.className = "sh-spacer";
+  head.appendChild(spacer);
+  if(folder){
+    var editBtn = document.createElement("button");
+    editBtn.type = "button"; editBtn.className = "btn";
+    editBtn.textContent = "✎ " + t("editFolder");
+    editBtn.addEventListener("click", function(){
+      openFolderModal(folder);
+    });
+    head.appendChild(editBtn);
+  }
+  var pdfBtn = document.createElement("button");
+  pdfBtn.type = "button"; pdfBtn.className = "btn";
+  pdfBtn.textContent = t("importPdf");
+  pdfBtn.addEventListener("click", function(){ $("pdfInput").click(); });
+  head.appendChild(pdfBtn);
+  var newBtn = document.createElement("button");
+  newBtn.type = "button"; newBtn.className = "btn primary";
+  newBtn.textContent = t("newNotebook");
+  newBtn.addEventListener("click", function(){ openNbModal("create"); });
+  head.appendChild(newBtn);
+  grid.appendChild(head);
+
+  var filters = document.createElement("div");
+  filters.className = "fd-filters";
+  [["all","typeAll"],["notebook","typeNotebook"],["pdf","typePdf"],
+   ["board","typeBoard"],["flashcards","typeFlashcards"]].forEach(function(def){
+    var n = def[0] === "all" ? allItems.length
+      : allItems.filter(function(it){ return it.type === def[0]; }).length;
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "type-chip" + (folderType === def[0] ? " active" : "");
+    chip.innerHTML = esc(t(def[1])) + ' <span class="cnt">' + n + "</span>";
+    chip.addEventListener("click", function(){
+      folderType = def[0]; renderLibrary();
+    });
+    filters.appendChild(chip);
+  });
+  var search = document.createElement("label");
+  search.className = "fd-search";
+  search.innerHTML = svgIcon(ICO.search) +
+    '<input type="search" id="folderSearchInput" placeholder="' +
+    esc(t("shelfSearchInFolder")) + '" aria-label="' +
+    esc(t("shelfSearchInFolder")) + '">';
+  var searchInput = search.querySelector("input");
+  searchInput.value = folderQuery;
+  searchInput.addEventListener("input", function(){
+    folderQuery = searchInput.value;
+    refocusFolderSearch = true;
+    renderLibrary();
+  });
+  filters.appendChild(search);
+  grid.appendChild(filters);
+  grid.appendChild(displayBar());
+
+  var fq = folderQuery.trim().toLowerCase();
+  var shown = sortItems(allItems.filter(function(item){
+    if(folderType !== "all" && item.type !== folderType) return false;
+    if(!fq) return true;
+    if(item.title.toLowerCase().indexOf(fq) >= 0) return true;
+    return item.kind === "nb" && (item.nb.tags || []).some(function(tag){
+      return tag.toLowerCase().indexOf(fq) >= 0;
+    });
+  }));
+  if(!allItems.length){
+    grid.appendChild(emptyBox(t("shelfEmptyFolder"),
+      t("shelfEmptyFolderHint"), [
+        { label:t("newNotebook"), primary:true,
+          fn:function(){ openNbModal("create"); } },
+        { label:t("importPdf"),
+          fn:function(){ $("pdfInput").click(); } }
+      ]));
+  } else if(!shown.length){
+    grid.appendChild(emptyBox(t("shelfEmptyFilter"),
+      t("shelfEmptyFilterHint"), [
+        { label:t("shelfClearFilter"), primary:true, fn:function(){
+            folderType = "all"; folderQuery = ""; renderLibrary();
+          } }
+      ]));
+  } else {
+    grid.appendChild(buildItemList(shown, fid === "all"));
+  }
+
+  } finally {
+    v7ThumbDefer = false;
+    fillShelfThumbs(v7ThumbQueue.slice());
+    if(refocusFolderSearch){
+      refocusFolderSearch = false;
+      var fs = $("folderSearchInput");
+      if(fs){
+        fs.focus();
+        try{ fs.setSelectionRange(fs.value.length, fs.value.length); }
+        catch(e){}
+      }
+    }
+  }
+};
+
+/* folder create/delete keep the shelf in sync */
+var prevSubmitFolderV10 = submitFolderModal;
+submitFolderModal = function(){
+  var wasCreate = !folderModalTarget;
+  var before = (state.folders || []).map(function(f){ return f.id; });
+  prevSubmitFolderV10();
+  if(wasCreate){
+    var created = (state.folders || []).filter(function(f){
+      return before.indexOf(f.id) < 0;
+    })[0];
+    if(created){
+      shelfFolder = created.id;
+      folderType = "all"; folderQuery = "";
+      renderLibrary();
+    }
+  }
+};
+var prevDeleteFolderV10 = deleteFolderModal;
+deleteFolderModal = function(){
+  var target = folderModalTarget;
+  prevDeleteFolderV10();
+  /* deletion is confirmed async; renderLibrary validates the folder */
+  if(target && shelfFolder === target.id){
+    setTimeout(function(){
+      if(!folderById(target.id) && shelfFolder === target.id){
+        shelfFolder = null; renderLibrary();
+      }
+    }, 600);
+  }
+};
+
+/* ---------- language + init ---------- */
+var prevApplyLanguageV10 = applyLanguage;
+applyLanguage = function(){
+  prevApplyLanguageV10();
+  var cust = $("btnPinCustomize");
+  if(cust){
+    cust.title = t("v10Customize");
+    cust.setAttribute("aria-label", t("v10Customize"));
+    var lbl = cust.querySelector(".lbl");
+    if(lbl) lbl.textContent = L("تخصيص", "Customize");
+  }
+  if(pinModalEl && !pinModalEl.hidden) buildPinList();
+};
+
+(function initV10(){
+  normalizeV10();
+  /* customize button at the end of the top pen bar */
+  var toolbar = $("toolbar");
+  if(toolbar && !$("btnPinCustomize")){
+    var cust = document.createElement("button");
+    cust.type = "button";
+    cust.id = "btnPinCustomize";
+    cust.className = "tool-btn pin-customize";
+    cust.innerHTML = svgIcon(ICO.sliders) +
+      '<span class="lbl">' + esc(L("تخصيص", "Customize")) + "</span>";
+    cust.title = t("v10Customize");
+    cust.setAttribute("aria-label", t("v10Customize"));
+    cust.addEventListener("click", openPinCustomize);
+    toolbar.appendChild(cust);
+  }
+  /* search input still holds a pre-v10 renderLibrary reference */
+  var si = $("searchInput");
+  if(si){
+    var si2 = si.cloneNode();
+    si.parentNode.replaceChild(si2, si);
+    si2.addEventListener("input", renderLibrary);
+  }
+  applyPalette(S().theme);
+})();
+})();
+</script>
+<style>
+/* ================= v11: centered + customizable favorites bar ================= */
+.favbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr);
+  align-items:center;gap:6px 10px}
+.fav-group{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;
+  max-width:100%;grid-column:2;justify-self:center;justify-content:center}
+.fav-side{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0;
+  grid-column:3;justify-self:end;justify-content:flex-end}
+.favbar[data-fav-align="start"]{grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,auto)}
+.favbar[data-fav-align="start"] .fav-group{grid-column:1;justify-self:start;justify-content:flex-start}
+.favbar[data-fav-align="end"]{grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,auto)}
+.favbar[data-fav-align="end"] .fav-group{grid-column:2;justify-self:end;justify-content:flex-end}
+#favList{justify-content:center;min-width:0}
+.favbar[data-fav-align="start"] #favList{justify-content:flex-start}
+.favbar[data-fav-align="end"] #favList{justify-content:flex-end}
+.fav-customize{width:34px;height:34px;color:var(--muted);flex:none}
+.fav-customize svg{width:18px;height:18px}
+.fav-customize:hover{color:var(--ink)}
+.fav-btn{cursor:pointer}
+.fav-btn.dragging{opacity:.4}
+.fav-btn.drop-hint{border-color:var(--accent);
+  box-shadow:0 0 0 1.5px var(--accent)}
+@media (max-width:760px){
+  .favbar,.favbar[data-fav-align="start"],.favbar[data-fav-align="end"]{
+    grid-template-columns:minmax(0,1fr)}
+  .fav-group{grid-column:1;justify-self:center}
+  .favbar[data-fav-align="start"] .fav-group{justify-self:start}
+  .favbar[data-fav-align="end"] .fav-group{justify-self:end}
+  .fav-side{grid-column:1;justify-self:center;justify-content:center}
+}
+
+/* favorites customize modal */
+.fav-modal .sect-label{color:var(--muted)}
+.fav-modal .sect-label output{color:var(--ink)}
+.fav-modal input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
+.fav-modal .seg{background:var(--panel2)}
+.fav-modal .seg button{color:var(--muted)}
+.fav-modal .seg button.active{background:var(--accent);color:var(--accent-ink)}
+.fav-row .wa-icon{background:var(--panel2);border:1px solid var(--line)}
+.fav-row .fav-sub{display:block;font-size:11.5px;color:var(--muted);font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  direction:ltr;unicode-bidi:isolate;text-align:left}
+[dir=rtl] .fav-row .fav-sub{text-align:right}
+.fav-modal .sect-label output{direction:ltr;unicode-bidi:isolate}
+.fav-row .fav-dot{width:15px;height:15px;border-radius:50%;flex:none;
+  border:2px solid var(--panel);box-shadow:0 0 0 1.5px var(--line)}
+.fav-row.editing{background:color-mix(in srgb,var(--accent) 10%,transparent);
+  border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.fav-row .wa-move svg{width:16px;height:16px}
+.fav-row .fav-del:hover{background:color-mix(in srgb,var(--danger) 14%,transparent);
+  color:var(--danger)}
+.fav-empty{text-align:center;color:var(--muted);padding:22px 14px;line-height:1.8;
+  border:1.5px dashed var(--line);border-radius:14px;font-size:14px}
+.fav-edit-panel{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.fav-edit-panel h3{margin:0 0 10px;font-size:15.5px}
+.fav-preview{display:flex;align-items:center;height:40px;border-radius:12px;
+  background:var(--panel2);border:1px solid var(--line);padding:0 16px;margin-bottom:12px}
+.fav-preview i{display:block;width:100%;border-radius:99px}
+.fav-pen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));
+  gap:7px;margin:2px 0 12px}
+.fav-pen-type{background:var(--panel2);border:1.5px solid transparent;border-radius:12px;
+  color:var(--muted);padding:8px 3px 6px;display:flex;flex-direction:column;
+  align-items:center;gap:3px;font-size:11.5px;font-weight:650;min-height:58px}
+.fav-pen-type svg{width:24px;height:24px}
+.fav-pen-type:hover{color:var(--ink)}
+.fav-pen-type.active{color:var(--accent);border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 11%,var(--panel2))}
+.fav-palette{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:2px 0 10px}
+.fav-palette button{aspect-ratio:1;border-radius:50%;padding:0;min-height:0;
+  border:2px solid var(--line);transition:transform .1s}
+.fav-palette button:hover{transform:scale(1.14)}
+.fav-palette button.active{border-color:var(--ink);
+  box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+.fav-custom-color{display:flex;align-items:center;gap:10px;padding:2px 0 10px}
+.fav-custom-color input[type=color]{width:46px;height:38px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel2);cursor:pointer;padding:3px}
+.fav-custom-color span{font-size:13px;color:var(--muted);font-weight:650}
+.fav-modal .modal-actions .fav-actions-spacer{flex:1}
+@media (max-width:520px){
+  .fav-palette{grid-template-columns:repeat(6,1fr)}
+  .fav-pen-grid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+  .fav-row{gap:6px;padding:6px 4px}
+  .fav-row .fav-dot{display:none}
+}
+@media (prefers-reduced-motion:reduce){.fav-palette button{transition:none}}
+body.reduce-motion .fav-palette button{transition:none}
+
+/* iOS theme: grouped list + sheet look, like the pinned-tools modal */
+body[data-theme="ios"] .fav-modal .seg{background:var(--panel2)}
+body[data-theme="ios"] .fav-modal .seg button{color:var(--ink)}
+body[data-theme="ios"] .fav-modal .seg button.active{background:#fff;color:#000;
+  box-shadow:0 2px 7px rgba(0,0,0,.18)}
+body[data-theme="ios"].dark .fav-modal .seg button.active{background:#636366;color:#fff}
+body[data-theme="ios"] .fav-row .wa-icon{border-radius:10px;border:0}
+body[data-theme="ios"] .fav-row.editing{background:var(--panel2);border-color:transparent}
+body[data-theme="ios"] .fav-edit-panel{background:var(--panel);border-top:0;
+  border-radius:16px;padding:14px;margin-top:12px}
+body[data-theme="ios"] .fav-preview{background:var(--panel2);border:0;border-radius:12px}
+body[data-theme="ios"] .fav-pen-type{background:var(--panel2);border-radius:12px}
+body[data-theme="ios"] .fav-pen-type.active{background:color-mix(in srgb,var(--accent) 16%,var(--panel2));
+  border-color:transparent;color:var(--accent)}
+body[data-theme="ios"] .fav-palette button{border-color:rgba(128,128,128,.25)}
+body[data-theme="ios"] .fav-empty{background:var(--panel);border:0;border-radius:16px}
+body[data-theme="ios"] .fav-customize{border-radius:10px}
+</style>
+<script>
+"use strict";
+/* ============================================================
+   MyNotes v11 — favorites pen bar centered + customizable:
+   alignment (center default / start / end), reorder by drag
+   or arrows (in the bar and in the customize modal), edit a
+   preset's pen type / color / size / line style, remove,
+   add current pen, reset to default. Everything persists in
+   settings (favorites + favAlign); existing presets are kept
+   exactly as they were — only missing fields are filled in.
+   ============================================================ */
+(function(){
+
+/* ---------- i18n ---------- */
+Object.assign(I18N.ar, {
+  favBarTitle:"شريط أقلام المفضلة ⭐",
+  favBarHint:"رتّب الأقلام بالسحب أو الأسهم، وعدّل نوع القلم ولونه وحجمه، أو شيل اللي مش محتاجه. كليك يمين أو ضغطة طويلة على أي قلم في الشريط بيفتح تعديله على طول، وكل ده بيتحفظ.",
+  favCustomize:"خصّص شريط المفضلة",
+  favAlign:"مكان الشريط", favAlignCenter:"في النص", favAlignStart:"في البداية",
+  favAlignEnd:"في النهاية",
+  favEdit:"تعديل القلم", favRemove:"شيل من المفضلة",
+  favMoveUp:"حرّك لفوق", favMoveDown:"حرّك لتحت",
+  favResetDone:"رجع شريط المفضلة للوضع الافتراضي وفي النص",
+  favCount:function(n){ return n + " قلم في المفضلة"; },
+  favEmpty:"المفضلة فاضية — ظبّط قلمك الحالي ودوس «احفظ القلم الحالي» أو زرار + في الشريط.",
+  favPenType:"نوع القلم", favColor:"اللون", favFluorescent:"فسفوري",
+  favHint:"دوس للتفعيل • اسحب للترتيب • كليك يمين أو ضغطة طويلة للتعديل"
+});
+Object.assign(I18N.en, {
+  favBarTitle:"Favorites pen bar ⭐",
+  favBarHint:"Reorder the pens by dragging or with the arrows, edit a pen's type, color and size, or remove the ones you don't need. Right-click or long-press any pen in the bar to edit it instantly — it all persists.",
+  favCustomize:"Customize favorites bar",
+  favAlign:"Bar position", favAlignCenter:"Center", favAlignStart:"Start",
+  favAlignEnd:"End",
+  favEdit:"Edit pen", favRemove:"Remove from favorites",
+  favMoveUp:"Move up", favMoveDown:"Move down",
+  favResetDone:"Favorites bar reset to default, centered",
+  favCount:function(n){ return n + " favorite pens"; },
+  favEmpty:"No favorites yet — set up your current pen and tap “Save current pen” or the + in the bar.",
+  favPenType:"Pen type", favColor:"Color", favFluorescent:"Fluorescent",
+  favHint:"Click to apply • drag to reorder • right-click or long-press to edit"
+});
+I18N.ar.helpHtml = I18N.ar.helpHtml
+  .replace("وكليك يمين على مفضل بيشيله", "وكليك يمين أو ضغطة طويلة على مفضل بيفتح تعديله")
+  .replace("أقلام المفضلة الملونة زي ما هي.",
+    "وشريط المفضلة في النص وقابل للتخصيص من زرار التخصيص اللي جنبه.")
+  .replace("</ul>",
+    "<li><b>شريط المفضلة في النص:</b> الأقلام الملونة بقت في نص المحرر، ومن زرار التخصيص اللي جنبها (أو كليك يمين على أي قلم) تقدر ترتّبها بالسحب أو الأسهم، تعدّل نوع القلم ولونه وحجمه، تشيل أو تضيف، وترجعها للافتراضي، وتختار مكان الشريط: في النص أو البداية أو النهاية — وكل ده بيتحفظ وبيشتغل مع كل الثيمز.</li></ul>");
+I18N.en.helpHtml = I18N.en.helpHtml
+  .replace("right-click a favorite to remove it",
+    "right-click or long-press a favorite to edit it")
+  .replace("The colored favorite pens stay as they are.",
+    "The favorites bar sits in the center and is customizable from the button beside it.")
+  .replace("</ul>",
+    "<li><b>Favorites bar in the center:</b> the colored pens now sit in the middle of the editor. From the customize button beside them (or right-click any pen) you can reorder by dragging or arrows, edit pen type, color and size, remove or add pens, reset to default, and choose the bar position: center, start or end — it all persists and works with every theme.</li></ul>");
+
+/* ---------- defaults + normalization (existing presets preserved) ---------- */
+function favDefaults(){
+  return [
+    {id:uid(), tool:"pen", penType:"ball", color:"#111827", size:2.5, lineStyle:"solid"},
+    {id:uid(), tool:"pen", penType:"fountain", color:"#dc2626", size:3.5, lineStyle:"solid"},
+    {id:uid(), tool:"pen", penType:"ball", color:"#2563eb", size:2.5, lineStyle:"solid"},
+    {id:uid(), tool:"pen", penType:"brush", color:"#16a34a", size:5, lineStyle:"solid"},
+    {id:uid(), tool:"highlighter", penType:"marker", color:"#eaff00", size:5, lineStyle:"solid"}
+  ];
+}
+function normalizeFav(){
+  var s = S();
+  if(["center","start","end"].indexOf(s.favAlign) < 0) s.favAlign = "center";
+  if(!Array.isArray(s.favorites)) s.favorites = favDefaults();
+  s.favorites.forEach(function(f){
+    if(!f.id) f.id = uid();
+    if(f.tool !== "highlighter") f.tool = "pen";
+    if(PEN_TYPES.indexOf(f.penType) < 0)
+      f.penType = f.tool === "highlighter" ? "marker" : "ball";
+    if(typeof f.color !== "string" || !f.color) f.color = "#111827";
+    f.size = Math.max(0.5, Math.min(24, parseFloat(f.size) || 3));
+    if(LINE_STYLES.indexOf(f.lineStyle) < 0) f.lineStyle = "solid";
+  });
+}
+function applyFavAlign(){
+  var bar = $("favBar");
+  if(bar) bar.setAttribute("data-fav-align", S().favAlign || "center");
+}
+function favLabel(f){
+  return (f.tool === "highlighter" ? t("tool_highlighter")
+    : t("pen_" + f.penType)) + " · " + f.size;
+}
+function favIcon(f){
+  return f.tool === "highlighter" ? toolDefSvg("highlighter")
+    : (PEN_ICONS[f.penType] || PEN_ICONS.ball);
+}
+function moveFavorite(id, dir){
+  var favs = S().favorites;
+  var idx = -1;
+  favs.forEach(function(f, i){ if(f.id === id) idx = i; });
+  var j = idx + dir;
+  if(idx < 0 || j < 0 || j >= favs.length) return;
+  var tmp = favs[j]; favs[j] = favs[idx]; favs[idx] = tmp;
+  save(); buildFavorites();
+}
+function dropFavorite(dragId, targetId){
+  var favs = S().favorites;
+  var from = -1;
+  favs.forEach(function(f, i){ if(f.id === dragId) from = i; });
+  if(from < 0 || dragId === targetId) return;
+  var moved = favs.splice(from, 1)[0];
+  var to = -1;
+  favs.forEach(function(f, i){ if(f.id === targetId) to = i; });
+  if(to < 0) favs.push(moved); else favs.splice(to, 0, moved);
+  save(); buildFavorites();
+}
+
+/* ---------- the bar itself: centered, drag to reorder ---------- */
+var dragFavId = null;
+buildFavorites = function(){
+  normalizeFav();
+  applyFavAlign();
+  var list = $("favList"); if(!list) return;
+  list.innerHTML = "";
+  S().favorites.forEach(function(f){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.draggable = true;
+    b.className = "fav-btn" + (favIsActive(f) ? " active" : "");
+    b.style.color = f.color;
+    b.innerHTML = svgIcon(favIcon(f)) +
+      '<span class="fav-size">' + esc(String(f.size)) + "</span>";
+    var label = favLabel(f) + " · " + f.color + " — " + t("favHint");
+    b.title = label; b.setAttribute("aria-label", label);
+    var pressTimer = null, suppress = false, startX = 0, startY = 0;
+    function clearPress(){ if(pressTimer) clearTimeout(pressTimer); pressTimer = null; }
+    b.addEventListener("pointerdown", function(e){
+      if(e.button !== 0 && e.pointerType === "mouse") return;
+      suppress = false; startX = e.clientX; startY = e.clientY;
+      clearPress();
+      pressTimer = setTimeout(function(){
+        suppress = true; openFavCustomize(f.id);
+      }, 650);
+    });
+    b.addEventListener("pointermove", function(e){
+      if(Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY) > 8)
+        clearPress();
+    });
+    ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+      b.addEventListener(ev, clearPress);
+    });
+    b.addEventListener("contextmenu", function(e){
+      e.preventDefault(); clearPress(); openFavCustomize(f.id);
+    });
+    b.addEventListener("dragstart", function(e){
+      dragFavId = f.id; suppress = true; clearPress();
+      b.classList.add("dragging");
+      try{ e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", f.id); }catch(err){}
+    });
+    b.addEventListener("dragend", function(){
+      dragFavId = null;
+      list.querySelectorAll(".fav-btn").forEach(function(x){
+        x.classList.remove("dragging", "drop-hint");
+      });
+      setTimeout(function(){ suppress = false; }, 60);
+    });
+    b.addEventListener("dragover", function(e){
+      if(!dragFavId || dragFavId === f.id) return;
+      e.preventDefault(); b.classList.add("drop-hint");
+    });
+    b.addEventListener("dragleave", function(){
+      b.classList.remove("drop-hint");
+    });
+    b.addEventListener("drop", function(e){
+      e.preventDefault(); b.classList.remove("drop-hint");
+      if(dragFavId) dropFavorite(dragFavId, f.id);
+      dragFavId = null;
+    });
+    b.addEventListener("click", function(){
+      if(!suppress) applyFavorite(f);
+    });
+    list.appendChild(b);
+  });
+  var add = $("btnAddFav");
+  if(add){ add.title = t("addFavorite"); add.setAttribute("aria-label", t("addFavorite")); }
+  var cust = $("btnFavCustomize");
+  if(cust){
+    cust.title = t("favCustomize");
+    cust.setAttribute("aria-label", t("favCustomize"));
+  }
+};
+
+/* ---------- customize modal ---------- */
+var favModalEl = null, editingFavId = null;
+var ICO_EDIT = '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>';
+var ICO_TRASH = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/><path d="M10 11v6M14 11v6"/>';
+function ensureFavModal(){
+  if(favModalEl) return favModalEl;
+  favModalEl = document.createElement("div");
+  favModalEl.className = "modal-back";
+  favModalEl.id = "favModal";
+  favModalEl.hidden = true;
+  favModalEl.innerHTML =
+    '<div class="modal fav-modal" role="dialog" aria-modal="true">' +
+    "<h2></h2><p class=\"fav-hint\"></p>" +
+    '<div class="fav-align-host"></div>' +
+    '<div class="pin-list fav-list"></div>' +
+    '<div class="fav-edit-host"></div>' +
+    '<div class="modal-actions">' +
+    '<button class="btn" type="button" data-fav-add></button>' +
+    '<button class="btn" type="button" data-fav-reset></button>' +
+    '<span class="fav-actions-spacer"></span>' +
+    '<button class="btn primary" type="button" data-fav-done></button>' +
+    "</div></div>";
+  document.body.appendChild(favModalEl);
+  favModalEl.addEventListener("pointerdown", function(e){
+    if(e.target === favModalEl) favModalEl.hidden = true;
+  });
+  favModalEl.querySelector("[data-fav-done]").addEventListener("click",
+    function(){ favModalEl.hidden = true; });
+  favModalEl.querySelector("[data-fav-add]").addEventListener("click",
+    function(){
+      var before = S().favorites.length;
+      addFavorite();
+      if(S().favorites.length > before)
+        editingFavId = S().favorites[S().favorites.length - 1].id;
+      buildFavModal();
+    });
+  favModalEl.querySelector("[data-fav-reset]").addEventListener("click",
+    function(){
+      S().favorites = favDefaults();
+      S().favAlign = "center";
+      editingFavId = null;
+      save(); buildFavorites(); buildFavModal();
+      toast(t("favResetDone"));
+    });
+  return favModalEl;
+}
+function favById(id){
+  var found = null;
+  S().favorites.forEach(function(f){ if(f.id === id) found = f; });
+  return found;
+}
+function updateFavPreview(f){
+  if(!favModalEl) return;
+  var line = favModalEl.querySelector(".fav-preview i");
+  if(line){
+    line.style.borderTop = Math.max(1.5, Math.min(18, f.size * 1.4)) + "px " +
+      (f.lineStyle === "dashed" ? "dashed" : f.lineStyle === "dotted"
+        ? "dotted" : "solid") + " " + f.color;
+  }
+  var out = favModalEl.querySelector("[data-fav-size-out]");
+  if(out) out.textContent = String(f.size);
+  var row = favModalEl.querySelector('[data-fav-row="' + f.id + '"] .pin-label');
+  if(row) row.innerHTML = esc(favLabel(f)) +
+    '<span class="fav-sub">' + esc(f.color) + "</span>";
+}
+function buildFavEditPanel(host, f){
+  host.innerHTML = "";
+  var panel = document.createElement("div");
+  panel.className = "fav-edit-panel";
+  panel.innerHTML = "<h3>" + esc(t("favEdit")) + " · " + esc(favLabel(f)) +
+    '</h3><div class="fav-preview" aria-hidden="true"><i></i></div>';
+
+  /* pen type (+ highlighter) */
+  var typeLbl = document.createElement("div");
+  typeLbl.className = "sect-label";
+  typeLbl.innerHTML = "<span>" + esc(t("favPenType")) + "</span>";
+  panel.appendChild(typeLbl);
+  var grid = document.createElement("div");
+  grid.className = "fav-pen-grid";
+  var options = [{ tool:"highlighter", penType:"marker",
+      label:t("tool_highlighter"), icon:toolDefSvg("highlighter") }]
+    .concat(PEN_TYPES.map(function(pt){
+      return { tool:"pen", penType:pt, label:t("pen_" + pt),
+        icon:PEN_ICONS[pt] || PEN_ICONS.ball };
+    }));
+  options.forEach(function(opt){
+    var b = document.createElement("button");
+    b.type = "button";
+    var active = f.tool === opt.tool &&
+      (opt.tool === "highlighter" || f.penType === opt.penType);
+    b.className = "fav-pen-type" + (active ? " active" : "");
+    b.innerHTML = svgIcon(opt.icon) + "<span>" + esc(opt.label) + "</span>";
+    b.setAttribute("aria-label", opt.label);
+    b.addEventListener("click", function(){
+      f.tool = opt.tool; f.penType = opt.penType;
+      save(); buildFavorites(); buildFavModal();
+    });
+    grid.appendChild(b);
+  });
+  panel.appendChild(grid);
+
+  /* color: fluorescent (highlighter) + palette + custom */
+  var colorLbl = document.createElement("div");
+  colorLbl.className = "sect-label";
+  colorLbl.innerHTML = "<span>" + esc(t("favColor")) + "</span><output>" +
+    esc(f.color) + "</output>";
+  panel.appendChild(colorLbl);
+  function colorGrid(colors){
+    var g = document.createElement("div");
+    g.className = "fav-palette";
+    colors.forEach(function(c){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.style.background = c;
+      b.className = f.color.toLowerCase() === c.toLowerCase() ? "active" : "";
+      b.title = c; b.setAttribute("aria-label", c);
+      b.addEventListener("click", function(){
+        f.color = c;
+        save(); buildFavorites(); buildFavModal();
+      });
+      g.appendChild(b);
+    });
+    return g;
+  }
+  if(f.tool === "highlighter" && typeof HL_COLORS !== "undefined"){
+    var hlLbl = document.createElement("div");
+    hlLbl.className = "sect-label";
+    hlLbl.innerHTML = "<span>" + esc(t("favFluorescent")) + "</span>";
+    panel.appendChild(hlLbl);
+    panel.appendChild(colorGrid(HL_COLORS));
+  }
+  panel.appendChild(colorGrid(PALETTE));
+  var custom = document.createElement("label");
+  custom.className = "fav-custom-color";
+  var colorInput = document.createElement("input");
+  colorInput.type = "color";
+  colorInput.value = /^#[0-9a-f]{6}$/i.test(f.color) ? f.color : "#111827";
+  colorInput.setAttribute("aria-label", t("customColor"));
+  colorInput.addEventListener("input", function(){
+    f.color = colorInput.value;
+    save(); buildFavorites(); updateFavPreview(f);
+    colorLbl.querySelector("output").textContent = f.color;
+  });
+  colorInput.addEventListener("change", function(){ buildFavModal(); });
+  custom.appendChild(colorInput);
+  var customLbl = document.createElement("span");
+  customLbl.textContent = t("customColor");
+  custom.appendChild(customLbl);
+  panel.appendChild(custom);
+
+  /* size */
+  var sizeLbl = document.createElement("div");
+  sizeLbl.className = "sect-label";
+  sizeLbl.innerHTML = "<span>" + esc(t("penSize")) +
+    '</span><output data-fav-size-out>' + esc(String(f.size)) + "</output>";
+  panel.appendChild(sizeLbl);
+  var range = document.createElement("input");
+  range.type = "range"; range.min = "1"; range.max = "24";
+  range.step = "0.5"; range.value = String(f.size);
+  range.setAttribute("aria-label", t("penSize"));
+  range.addEventListener("input", function(){
+    f.size = parseFloat(range.value);
+    save(); buildFavorites(); updateFavPreview(f);
+  });
+  panel.appendChild(range);
+
+  /* line style */
+  panel.appendChild(segRow("lineStyle",
+    [{ value:"solid", label:"ls_solid" },
+     { value:"dashed", label:"ls_dashed" },
+     { value:"dotted", label:"ls_dotted" }],
+    f.lineStyle, function(v){
+      f.lineStyle = v;
+      save(); buildFavorites(); buildFavModal();
+    }));
+
+  host.appendChild(panel);
+  updateFavPreview(f);
+}
+function buildFavModal(){
+  normalizeFav();
+  var modal = ensureFavModal();
+  var scroll = modal.querySelector(".modal").scrollTop;
+  modal.querySelector("h2").textContent = t("favBarTitle");
+  modal.querySelector(".fav-hint").textContent = t("favBarHint");
+  modal.querySelector("[data-fav-add]").textContent = "+ " + t("addFavorite");
+  modal.querySelector("[data-fav-reset]").textContent = t("v10Reset");
+  modal.querySelector("[data-fav-done]").textContent = t("done");
+
+  /* alignment */
+  var alignHost = modal.querySelector(".fav-align-host");
+  alignHost.innerHTML = "";
+  alignHost.appendChild(segRow("favAlign",
+    [{ value:"center", label:"favAlignCenter" },
+     { value:"start", label:"favAlignStart" },
+     { value:"end", label:"favAlignEnd" }],
+    S().favAlign, function(v){
+      S().favAlign = v;
+      save(); applyFavAlign(); buildFavModal();
+    }));
+
+  /* preset rows: drag or arrows, edit, remove */
+  var list = modal.querySelector(".fav-list");
+  list.innerHTML = "";
+  var favs = S().favorites;
+  if(!favs.length){
+    var empty = document.createElement("div");
+    empty.className = "fav-empty";
+    empty.textContent = t("favEmpty");
+    list.appendChild(empty);
+  }
+  var rowDragId = null;
+  favs.forEach(function(f, idx){
+    var row = document.createElement("div");
+    row.className = "pin-row fav-row" + (editingFavId === f.id ? " editing" : "");
+    row.setAttribute("data-fav-row", f.id);
+    row.draggable = true;
+    row.innerHTML =
+      '<span class="pin-grip" aria-hidden="true">⠿</span>' +
+      '<span class="wa-icon" style="color:' + esc(f.color) + '">' +
+        svgIcon(favIcon(f)) + "</span>" +
+      '<span class="pin-label">' + esc(favLabel(f)) +
+        '<span class="fav-sub">' + esc(f.color) + "</span></span>" +
+      '<span class="fav-dot" style="background:' + esc(f.color) + '"></span>';
+    [["↑", -1, idx === 0, t("favMoveUp")],
+     ["↓", 1, idx === favs.length - 1, t("favMoveDown")]].forEach(function(def){
+      var mv = document.createElement("button");
+      mv.type = "button"; mv.className = "wa-move";
+      mv.textContent = def[0]; mv.disabled = def[2];
+      mv.title = def[3]; mv.setAttribute("aria-label", def[3]);
+      mv.addEventListener("click", function(){
+        moveFavorite(f.id, def[1]); buildFavModal();
+      });
+      row.appendChild(mv);
+    });
+    var editBtn = document.createElement("button");
+    editBtn.type = "button"; editBtn.className = "wa-move";
+    editBtn.innerHTML = svgIcon(ICO_EDIT);
+    editBtn.title = t("favEdit"); editBtn.setAttribute("aria-label", t("favEdit"));
+    editBtn.addEventListener("click", function(){
+      editingFavId = editingFavId === f.id ? null : f.id;
+      buildFavModal();
+    });
+    row.appendChild(editBtn);
+    var delBtn = document.createElement("button");
+    delBtn.type = "button"; delBtn.className = "wa-move fav-del";
+    delBtn.innerHTML = svgIcon(ICO_TRASH);
+    delBtn.title = t("favRemove");
+    delBtn.setAttribute("aria-label", t("favRemove"));
+    delBtn.addEventListener("click", function(){
+      if(editingFavId === f.id) editingFavId = null;
+      removeFavorite(f.id);
+      buildFavModal();
+    });
+    row.appendChild(delBtn);
+
+    row.addEventListener("dragstart", function(e){
+      rowDragId = f.id;
+      row.classList.add("dragging");
+      try{ e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", f.id); }catch(err){}
+    });
+    row.addEventListener("dragend", function(){
+      rowDragId = null;
+      list.querySelectorAll(".pin-row").forEach(function(r){
+        r.classList.remove("dragging", "drop-hint");
+      });
+    });
+    row.addEventListener("dragover", function(e){
+      if(!rowDragId || rowDragId === f.id) return;
+      e.preventDefault(); row.classList.add("drop-hint");
+    });
+    row.addEventListener("dragleave", function(){
+      row.classList.remove("drop-hint");
+    });
+    row.addEventListener("drop", function(e){
+      e.preventDefault(); row.classList.remove("drop-hint");
+      if(rowDragId){ dropFavorite(rowDragId, f.id); buildFavModal(); }
+      rowDragId = null;
+    });
+    list.appendChild(row);
+  });
+
+  /* edit panel for the selected preset */
+  var editHost = modal.querySelector(".fav-edit-host");
+  var editing = editingFavId ? favById(editingFavId) : null;
+  if(editing) buildFavEditPanel(editHost, editing);
+  else { editingFavId = null; editHost.innerHTML = ""; }
+
+  modal.querySelector(".modal").scrollTop = scroll;
+}
+function openFavCustomize(editId){
+  normalizeFav();
+  editingFavId = editId && favById(editId) ? editId : null;
+  ensureFavModal();
+  buildFavModal();
+  favModalEl.hidden = false;
+}
+
+/* ---------- settings section ---------- */
+var prevBuildSettingsFav = buildSettings;
+buildSettings = function(){
+  prevBuildSettingsFav();
+  normalizeFav();
+  var body = $("settingsBody");
+  var modal = document.querySelector("#settingsModal .modal");
+  var sect = document.createElement("div");
+  sect.className = "set-row";
+  sect.innerHTML = '<div class="wheel-set-head">' + esc(t("favBarTitle")) +
+    '</div><p class="wheel-set-hint">' + esc(t("favBarHint")) + "</p>" +
+    '<p class="wheel-set-hint">' +
+    esc(t("favCount")(S().favorites.length)) + "</p>";
+  sect.appendChild(segRow("favAlign",
+    [{ value:"center", label:"favAlignCenter" },
+     { value:"start", label:"favAlignStart" },
+     { value:"end", label:"favAlignEnd" }],
+    S().favAlign, function(v){
+      S().favAlign = v;
+      save(); applyFavAlign();
+      var scroll = modal ? modal.scrollTop : 0;
+      buildSettings();
+      if(modal) modal.scrollTop = scroll;
+    }));
+  var custBtn = document.createElement("button");
+  custBtn.type = "button"; custBtn.className = "btn primary";
+  custBtn.textContent = "⭐ " + t("favCustomize");
+  custBtn.addEventListener("click", function(){ openFavCustomize(null); });
+  sect.appendChild(custBtn);
+  var resetBtn = document.createElement("button");
+  resetBtn.type = "button"; resetBtn.className = "btn";
+  resetBtn.style.marginInlineStart = "8px";
+  resetBtn.textContent = t("v10Reset");
+  resetBtn.addEventListener("click", function(){
+    S().favorites = favDefaults();
+    S().favAlign = "center";
+    editingFavId = null;
+    save(); buildFavorites();
+    var scroll = modal ? modal.scrollTop : 0;
+    buildSettings();
+    if(modal) modal.scrollTop = scroll;
+    toast(t("favResetDone"));
+  });
+  sect.appendChild(resetBtn);
+  /* after themes / pen bar / display sections from v10 */
+  body.insertBefore(sect, body.children[3] || null);
+};
+
+/* ---------- language + settings load + init ---------- */
+var prevApplyLanguageFav = applyLanguage;
+applyLanguage = function(){
+  prevApplyLanguageFav();
+  buildFavorites();
+  if(favModalEl && !favModalEl.hidden) buildFavModal();
+};
+var prevApplySettingsFav = applySettingsToVars;
+applySettingsToVars = function(){
+  prevApplySettingsFav();
+  normalizeFav();
+  applyFavAlign();
+};
+(function initFav(){
+  normalizeFav();
+  applyFavAlign();
+  var cust = $("btnFavCustomize");
+  if(cust) cust.addEventListener("click", function(){
+    openFavCustomize(null);
+  });
+  buildFavorites();
+})();
+})();
 </script>
 </body>
 
