@@ -37,6 +37,8 @@
 - 📚 **Library Shelf home** — folder cards + Recent in YouTube-playlist rows, folder view with type filter/search/sort, List/Playlist/Grid display modes
 - 📌 **Customizable bars** — pin/unpin/reorder top pen-bar tools; centered favorites pen bar with editable presets
 - ✒️ **Chalk Nib identity** — new logo/icon, "your own notes in one place"
+- 🔤 **Text selection** — select PDF/typed text, right-click for highlight/underline/color/copy; text-based highlighter snaps to lines with layering, toggle Text based / Free pen
+- 🎨 **Spray brush** — realistic airbrush that builds up as you hold
 - 🌙 Calm dark interface with notebook tabs, grouped toolbar, and favorite pens bar
 - 🌐 **Arabic / English** UI toggle (RTL/LTR)
 - 🔒 **Private by design** — everything is stored locally on your device, no account, no cloud, no tracking

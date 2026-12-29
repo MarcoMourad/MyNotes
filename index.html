@@ -6215,7 +6215,34 @@ function importPdf(file){
               return page.getTextContent().then(function(tc){
                 pg.pdfText = tc.items.map(function(it){ return it.str; })
                   .join(" ").slice(0, 20000);
-              }).catch(function(){});
+                /* v12: keep the real text geometry (logical page
+                   units) so text can be selected / highlighted /
+                   copied on the rendered page, aligned with it.
+                   [str, x, y(top), w, h, angle, hasEOL, dir] */
+                try{
+                  var vpL = page.getViewport({ scale: dims.w / vp1.width });
+                  var r2 = function(v){ return Math.round(v * 100) / 100; };
+                  pg.pdfItems = tc.items.filter(function(it){
+                    return it && typeof it.str === "string" && it.str.length;
+                  }).map(function(it){
+                    var tx = pdfjsLib.Util.transform(vpL.transform, it.transform);
+                    var fh = Math.hypot(tx[2], tx[3]) ||
+                      Math.abs(it.height || 0) * vpL.scale || 10;
+                    var ang = Math.atan2(tx[1], tx[0]);
+                    var vertical = !!(tc.styles && tc.styles[it.fontName] &&
+                      tc.styles[it.fontName].vertical);
+                    if(vertical) ang += Math.PI / 2;
+                    var asc = fh * 0.85;
+                    return [it.str,
+                      r2(tx[4] + Math.sin(ang) * asc),
+                      r2(tx[5] - Math.cos(ang) * asc),
+                      r2(Math.abs(vertical ? (it.height || 0)
+                        : (it.width || 0)) * vpL.scale),
+                      r2(fh), Math.round(ang * 1000) / 1000,
+                      it.hasEOL ? 1 : 0, it.dir || ""];
+                  }).filter(function(a){ return a[3] > 0.4 && a[4] > 1; });
+                }catch(err){ pg.pdfItems = []; }
+              }).catch(function(){ pg.pdfItems = []; });
             });
           })
           .then(function(){
@@ -6230,6 +6257,40 @@ function importPdf(file){
     }
     return chain.then(function(){
       hideModal("progressModal");
+      /* v12: re-importing a PDF that is already here from before
+         text geometry existed upgrades the existing notebook in
+         place — annotations stay, selectable text switches on —
+         instead of creating a duplicate. (The original file was
+         never retained, only rendered page images, so geometry
+         cannot be derived without the file itself.) */
+      var norm = function(s){
+        return String(s || "").replace(/\s+/g, " ").trim().slice(0, 400);
+      };
+      var existing = state.notebooks.filter(function(old){
+        if(old.kind !== "pdf" || old.pages.length !== nb.pages.length)
+          return false;
+        if(!old.pages.some(function(p){ return p.bgId && !p.pdfItems; }))
+          return false;
+        if(old.title === nb.title) return true;
+        var a = norm(old.pages[0] && old.pages[0].pdfText);
+        var b = norm(nb.pages[0] && nb.pages[0].pdfText);
+        return !!a && a === b;
+      })[0];
+      if(existing){
+        existing.pages.forEach(function(p, i){
+          if(nb.pages[i].pdfItems){
+            p.pdfItems = nb.pages[i].pdfItems;
+            p.pdfText = nb.pages[i].pdfText;
+          }
+          if(nb.pages[i].bgId) idbKvDel("pdfimg-" + nb.pages[i].bgId);
+        });
+        touch(existing); save(); renderLibrary();
+        openNotebook(existing.id);
+        toast(L("اتفعّل تحديد النص على الـ PDF اللي عندك — أنوتيشنزك زي ما هي ✨",
+          "Text selection is now on for your existing PDF — annotations untouched ✨"));
+        doc.destroy();
+        return;
+      }
       state.notebooks.push(nb);
       save(); renderLibrary();
       openNotebook(nb.id);
@@ -14938,6 +14999,1479 @@ applySettingsToVars = function(){
   });
   buildFavorites();
 })();
+})();
+</script>
+<style>
+/* ================= v12: text selection + spray ================= */
+#textSelLayer{position:absolute;top:0;left:0;right:0;bottom:0;z-index:5;
+  pointer-events:none;overflow:visible}
+#textSelLayer .tsel-rect{position:absolute;border-radius:2px;
+  background:rgba(37,99,235,.30);box-shadow:inset 0 0 0 1px rgba(37,99,235,.45)}
+#textSelLayer .tsel-hl{position:absolute;border-radius:3px;mix-blend-mode:multiply;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.10)}
+body.board-mode #textSelLayer{overflow:hidden}
+.ctx-menu .ctx-swatches{display:flex;gap:6px;flex-wrap:wrap;padding:2px 10px 8px}
+.ctx-menu .ctx-swatches button{width:26px;height:26px;flex:none;padding:0;
+  border-radius:8px;border:1px solid rgba(0,0,0,.18);cursor:pointer}
+.ctx-menu .ctx-swatches button:hover{transform:scale(1.12)}
+.ctx-menu .ctx-swatches button.active{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+.ctx-menu .ctx-dot{display:inline-block;width:12px;height:12px;border-radius:50%;
+  border:1px solid rgba(0,0,0,.25);vertical-align:-1px}
+.hl-mode-note{font-size:12.5px;line-height:1.55;color:var(--float-muted,var(--muted));
+  margin:6px 2px 2px}
+/* text-based highlighter: never show the blue native selection —
+   only the fluorescent highlight itself */
+body.hl-text-mode #stageWrap{-webkit-user-select:none;user-select:none}
+body.hl-text-mode #stageWrap ::selection{background:transparent;color:inherit}
+body.hl-text-mode #stageWrap #textEditor{-webkit-user-select:text;user-select:text}
+body.hl-text-mode #stageWrap #textEditor::selection{background:rgba(37,99,235,.35)}
+/* highlighter tile inside the pen-types grid */
+.pen-type .hl-chip{display:block;width:34px;height:9px;border-radius:3px;
+  margin-top:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+</style>
+<script>
+"use strict";
+/* ============================================================
+   MyNotes v12 — selectable text (PDF text layer + typed text)
+   with right-click highlight / underline / copy / color, a
+   Text based ⇄ Free pen highlighter toggle with live
+   continuous highlight while dragging, and a realistic Spray
+   (airbrush) pen. Marks persist inside the notebook data
+   (page items / typed-text ranges), so save, backup, export
+   and undo/redo all carry them. Nothing existing is changed:
+   old PDFs (imported before text geometry was stored) simply
+   have no selectable text until re-imported; scanned PDFs
+   have none at all and free pen keeps working.
+   ============================================================ */
+(function(){
+
+/* ---------- i18n ---------- */
+Object.assign(I18N.ar, {
+  pen_spray:"إسبراي",
+  hlMode:"وضع الهايلايتر", hlModeText:"Text based",
+  hlModeFree:"Free pen",
+  hlModeHint:"Text based: اسحب على الكلام فالهايلايت يمشي معاك على السطور ويثبت لما تسيب. Free pen: التظليل الحر العادي. وفي أداة التحديد أو النص تقدر تسلكت أي نص بالماوس عادي، وكليك يمين قصير على التحديد بيفتح خياراته.",
+  hlNoText:"مفيش نص قابل للتحديد في الصفحة دي (ممكن تكون سكان) — جرّب Free pen",
+  hlOldPdf:"الـ PDF ده مستورد من نسخة قديمة من غير طبقة نص — استورده تاني عشان تحديد النص يشتغل عليه",
+  txSelected:"النص المحدد", txHighlight:"هايلايت", txUnderline:"أندرلاين",
+  txColor:"تلوين النص", txCopy:"نسخ النص", txCopied:"اتنسخ النص 📋",
+  txRemoveHl:"شيل الهايلايت", txRemoveUl:"شيل الأندرلاين",
+  txRemoveColor:"شيل تلوين النص", txChars:function(n){ return n + " حرف"; },
+  sprayHint:"إسبراي واقعي: رذاذ ناعم بيتراكم كل ما تثبّت أو تبطّأ، وبيخف على الحواف"
+});
+I18N.ar.tool_highlighter = "هايلايتر";
+Object.assign(I18N.en, {
+  pen_spray:"Spray",
+  hlMode:"Highlighter mode", hlModeText:"Text based",
+  hlModeFree:"Free pen",
+  hlModeHint:"Text based: drag over the words and the highlight follows the text lines live, committing when you release. Free pen: the usual freehand highlight. With the Select or Text tool you can also select any text with the mouse, then short right-click the selection for its options.",
+  hlNoText:"No selectable text on this page (it may be a scan) — try Free pen",
+  hlOldPdf:"This PDF was imported by an older version without a text layer — re-import it to enable text selection",
+  txSelected:"Selected text", txHighlight:"Highlight", txUnderline:"Underline",
+  txColor:"Text color", txCopy:"Copy text", txCopied:"Text copied 📋",
+  txRemoveHl:"Remove highlight", txRemoveUl:"Remove underline",
+  txRemoveColor:"Remove text color",
+  txChars:function(n){ return n + " chars"; },
+  sprayHint:"Realistic spray: soft particles that build up the longer you hold or the slower you move, fading at the edges"
+});
+I18N.ar.helpHtml = I18N.ar.helpHtml.replace("</ul>",
+  "<li><b>تحديد النص:</b> بأداة التحديد أو النص اسحب بالماوس على كلام الـ PDF أو النص المكتوب فيتسلكت عادي زي أي قارئ، وكليك يمين قصير على التحديد بيفتح: هايلايت بألوان فسفورية، أندرلاين، تلوين النص، نسخ، وشيل العلامات. كل ده بيتحفظ وبيتundo.</li>" +
+  "<li><b>هايلايتر Text based:</b> من إعدادات قلم الهايلايتر فيه توجل Text based / Free pen — الأول بيخلي الهايلايت يمشي مستمر معاك على سطور النص وانت بتسحب ويثبت لما تسيب، والتاني التظليل الحر العادي.</li>" +
+  "<li><b>قلم إسبراي:</b> رذاذ واقعي ناعم بيتراكم كل ما تثبّت إيدك أو تبطّأ وبيخف على الحواف، بحجم وشفافية زي باقي الأقلام.</li></ul>");
+I18N.en.helpHtml = I18N.en.helpHtml.replace("</ul>",
+  "<li><b>Text selection:</b> with the Select or Text tool, drag the mouse over PDF words or typed text to select it like in any reader; short right-click on the selection opens Highlight (fluorescent colors), Underline, Text color, Copy and mark removal. It all persists and undoes.</li>" +
+  "<li><b>Text based highlighter:</b> the highlighter pen settings have a Text based / Free pen toggle — the first makes the highlight follow the text lines continuously while you drag and commit on release; the second is the usual freehand highlight.</li>" +
+  "<li><b>Spray pen:</b> a realistic soft airbrush that builds up while you hold or move slowly and fades at the edges, with size and opacity like the other pens.</li></ul>");
+
+function hlMode(){ return S().hlMode === "text" ? "text" : "free"; }
+function syncHlTextMode(){
+  document.body.classList.toggle("hl-text-mode",
+    tool === "highlighter" && hlMode() === "text");
+}
+var prevSetToolV12 = setTool;
+setTool = function(newTool){
+  prevSetToolV12(newTool);
+  syncHlTextMode();
+  renderTextSel();
+};
+var prevApplySettingsV12 = applySettingsToVars;
+applySettingsToVars = function(){
+  prevApplySettingsV12();
+  if(S().hlMode !== "text") S().hlMode = "free";
+  if(!/^#[0-9a-f]{6}$/i.test(S().textMarkColor || ""))
+    S().textMarkColor = "#dc2626";
+};
+
+/* ============================================================
+   Spray pen
+   ============================================================ */
+if(PEN_TYPES.indexOf("spray") < 0) PEN_TYPES.push("spray");
+PEN_ICONS.spray =
+  '<path d="M9 21v-8a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v8z"/>' +
+  '<path d="M11 11V8h2v3M10 8V5h4v3"/>' +
+  '<circle cx="18.5" cy="4" r=".7" fill="currentColor" stroke="none"/>' +
+  '<circle cx="20.5" cy="6.5" r=".7" fill="currentColor" stroke="none"/>' +
+  '<circle cx="17" cy="7" r=".6" fill="currentColor" stroke="none"/>' +
+  '<circle cx="20" cy="3" r=".5" fill="currentColor" stroke="none"/>';
+if(typeof WHEEL_ACTIONS !== "undefined" &&
+   WHEEL_ACTIONS.indexOf("pen:spray") < 0) WHEEL_ACTIONS.push("pen:spray");
+if(typeof PIN_CATALOG !== "undefined" &&
+   PIN_CATALOG.indexOf("pen:spray") < 0) PIN_CATALOG.push("pen:spray");
+
+var prevPenWidthFactorV12 = penWidthFactor;
+penWidthFactor = function(type, speed, pressure, angle){
+  if(type === "spray"){
+    var sens = (S().pressureSens == null ? 70 : S().pressureSens) / 100;
+    var simP;
+    if(pressure != null){
+      var curve = 1.7 - sens * 1.25;
+      simP = Math.pow(Math.max(0.02, Math.min(1, pressure)),
+        Math.max(0.35, curve));
+    } else {
+      var sp = Math.max(0, Math.min(1, speed / 1.6));
+      simP = 1 - sp * (0.25 + sens * 0.7);
+    }
+    return 0.82 + simP * 0.42;
+  }
+  return prevPenWidthFactorV12(type, speed, pressure, angle);
+};
+var prevBrushDiameterV12 = brushDiameter;
+brushDiameter = function(){
+  if(tool === "pen" && S().penType === "spray") return strokeSize * 10;
+  return prevBrushDiameterV12();
+};
+var prevPenOpacityV12 = penOpacityFor;
+penOpacityFor = function(type){
+  if(type === "spray"){
+    var m = S().penOpacity || {};
+    if(m.spray != null) return Math.max(0.05, Math.min(1, m.spray / 100));
+    return 0.9;
+  }
+  return prevPenOpacityV12(type);
+};
+var prevTaperV12 = taperFactor;
+taperFactor = function(it, idx, total){
+  if(it && it.tool === "spray") return 1;
+  return prevTaperV12(it, idx, total);
+};
+/* Smart Draw must not iron the spray flat */
+var prevRefreshSmartV12 = refreshSmartStroke;
+refreshSmartStroke = function(d, finalize){
+  if(d && d.item && d.item.tool === "spray"){
+    d.item.points = d.rawPoints; return;
+  }
+  prevRefreshSmartV12(d, finalize);
+};
+
+function sprayRadius(it, pt){
+  return Math.max(5, (it.size || 3) * 5 * (pt && pt.w ? pt.w : 1));
+}
+function sprayHash(str){
+  var h = 2166136261;
+  str = String(str || "spray");
+  for(var i = 0; i < str.length; i++){
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function sprayRng(seed){
+  var a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var x = Math.imul(a ^ (a >>> 15), 1 | a);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+var sprayCache = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+function drawSpray(ctx, it){
+  var pts = it.points;
+  if(!pts || !pts.length) return;
+  var alpha = (it.alpha != null) ? it.alpha : penOpacityFor("spray");
+  /* bounds */
+  var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9, maxR = 0;
+  pts.forEach(function(p){
+    var R = sprayRadius(it, p) * 1.4;
+    if(R > maxR) maxR = R;
+    if(p.x - R < minX) minX = p.x - R;
+    if(p.y - R < minY) minY = p.y - R;
+    if(p.x + R > maxX) maxX = p.x + R;
+    if(p.y + R > maxY) maxY = p.y + R;
+  });
+  var bw = Math.max(2, maxX - minX), bh = Math.max(2, maxY - minY);
+  var mid = pts[Math.floor(pts.length / 2)], last = pts[pts.length - 1];
+  var key = [pts.length, it.color, it.size, alpha, it.seed || "",
+    Math.round(bw), Math.round(bh),
+    Math.round((mid.x - pts[0].x) * 10), Math.round((mid.y - pts[0].y) * 10),
+    Math.round((last.x - pts[0].x) * 10), Math.round((last.y - pts[0].y) * 10)
+  ].join("|");
+  var cached = sprayCache ? sprayCache.get(it) : null;
+  if(!cached || cached.key !== key){
+    var scale = Math.min(2, 2200 / Math.max(bw, bh));
+    scale = Math.max(0.35, scale);
+    var c = document.createElement("canvas");
+    c.width = Math.max(2, Math.round(bw * scale));
+    c.height = Math.max(2, Math.round(bh * scale));
+    var g = c.getContext("2d");
+    g.setTransform(scale, 0, 0, scale, -minX * scale, -minY * scale);
+    g.fillStyle = it.color;
+    /* stamps along the path; dwell points (holding still, or the
+       time-based stamps added while dragging) pile up density */
+    var stamps = [];
+    var spacing = Math.max(2.2, (it.size || 3) * 5 * 0.2);
+    var carry = 0; /* distance since the last stamp */
+    for(var i = 0; i < pts.length; i++){
+      var p = pts[i];
+      if(i === 0){
+        stamps.push({ x:p.x, y:p.y, w:p.w || 1, weight:1 });
+      } else {
+        var q = pts[i - 1];
+        var dist = Math.hypot(p.x - q.x, p.y - q.y);
+        if(dist > 0){
+          var off = spacing - carry, lastOff = -1;
+          while(off <= dist){
+            var f = off / dist;
+            stamps.push({ x:q.x + (p.x - q.x) * f,
+              y:q.y + (p.y - q.y) * f,
+              w:(q.w || 1) + ((p.w || 1) - (q.w || 1)) * f, weight:1 });
+            lastOff = off; off += spacing;
+          }
+          carry = lastOff >= 0 ? dist - lastOff : carry + dist;
+        }
+      }
+      if(p.dt) /* holding still: extra stamps pile up here */
+        stamps.push({ x:p.x, y:p.y, w:p.w || 1,
+          weight: Math.max(0.4, Math.min(2.2, p.dt / 55)) });
+    }
+    if(carry > spacing * 0.5 && pts.length > 1){
+      var lp = pts[pts.length - 1];
+      stamps.push({ x:lp.x, y:lp.y, w:lp.w || 1, weight:1 });
+    }
+    if(!stamps.length) stamps.push({ x:pts[0].x, y:pts[0].y, w:pts[0].w || 1, weight:1 });
+    var q = (typeof qualityLevel === "function") ? qualityLevel() : "high";
+    var budget = q === "fast" ? 16000 : q === "balanced" ? 28000 : 42000;
+    var perStamp = Math.round(Math.max(24,
+      Math.min(150, sprayRadius(it, pts[0]) * 5.6)));
+    if(stamps.length * perStamp > budget)
+      perStamp = Math.max(8, Math.floor(budget / stamps.length));
+    var baseSeed = sprayHash(it.seed || it.id || "spray");
+    var pSize = Math.max(0.55, Math.min(1.7,
+      Math.sqrt((it.size || 3) / 3)));
+    stamps.forEach(function(st, si){
+      var R = sprayRadius(it, st);
+      var rnd = sprayRng(baseSeed ^ Math.imul(si + 1, 2654435761));
+      var n = Math.round(perStamp * st.weight);
+      for(var j = 0; j < n; j++){
+        /* gaussian-ish falloff: dense core, soft edge, overspray */
+        var ang = rnd() * Math.PI * 2;
+        var over = rnd() < 0.12;
+        var rr = over ? R * (0.95 + rnd() * 0.45)
+          : R * Math.abs((rnd() + rnd() + rnd()) / 3 * 2 - 1);
+        var fall = Math.max(0, 1 - rr / (R * 1.15));
+        var a = alpha * 0.30 * Math.pow(fall, 1.5) * (0.35 + rnd() * 0.85);
+        if(a < 0.004) continue;
+        var d = (0.45 + rnd() * 1.15) * pSize;
+        g.globalAlpha = Math.min(1, a);
+        g.fillRect(st.x + Math.cos(ang) * rr - d / 2,
+                   st.y + Math.sin(ang) * rr - d / 2, d, d);
+      }
+    });
+    g.globalAlpha = 1;
+    cached = { key:key, canvas:c, bw:bw, bh:bh };
+    if(sprayCache) sprayCache.set(it, cached);
+  }
+  ctx.save();
+  ctx.drawImage(cached.canvas, minX, minY, bw, bh);
+  ctx.restore();
+}
+var prevDrawStrokeV12 = drawStroke;
+drawStroke = function(ctx, it){
+  if(it && it.tool === "spray"){ drawSpray(ctx, it); return; }
+  prevDrawStrokeV12(ctx, it);
+};
+/* draw-and-hold straightening must not flatten a spray build-up */
+var prevArmHoldTimerV12 = armHoldTimer;
+armHoldTimer = function(p){
+  if(typeof drag !== "undefined" && drag && drag.item &&
+     drag.item.tool === "spray") return;
+  prevArmHoldTimerV12(p);
+};
+/* holding the spray still keeps spraying: time-based stamps */
+var sprayTimer = null;
+function stopSprayTimer(){
+  if(sprayTimer){ clearInterval(sprayTimer); sprayTimer = null; }
+}
+document.addEventListener("pointerdown", function(){
+  setTimeout(function(){
+    if(typeof drag === "undefined" || !drag || drag.kind !== "stroke" ||
+       !drag.item || drag.item.tool !== "spray") return;
+    var d = drag;
+    if(!d.item.seed)
+      d.item.seed = Math.floor(Math.random() * 1e9).toString(36);
+    d.item.alpha = penOpacityFor("spray");
+    stopSprayTimer();
+    sprayTimer = setInterval(function(){
+      if(typeof drag === "undefined" || drag !== d ||
+         !d.rawPoints || !d.rawPoints.length){ stopSprayTimer(); return; }
+      if(d.rawPoints.length > 5000) return;
+      var lastPt = d.rawPoints[d.rawPoints.length - 1];
+      d.rawPoints.push({ x:lastPt.x, y:lastPt.y, p:lastPt.p,
+        w:lastPt.w, dt:55 });
+      d.item.points = d.rawPoints;
+      drawCurrent();
+    }, 55);
+  }, 0);
+}, true);
+document.addEventListener("pointerup", stopSprayTimer, true);
+document.addEventListener("pointercancel", stopSprayTimer, true);
+
+/* ============================================================
+   Text runs: PDF geometry + typed text layout
+   ============================================================ */
+var measureCtx = document.createElement("canvas").getContext("2d");
+function textFont(fs, bold){
+  return (bold ? "700 " : "400 ") + fs +
+    'px "Segoe UI",Tahoma,Arial,sans-serif';
+}
+/* typed text layout with a char map back into the original
+   string, mirroring drawTextItem's wrapping exactly */
+function layoutTextItem(it){
+  var fs = it.fontSize || 26, lh = fs * 1.55;
+  measureCtx.font = textFont(fs, it.bold);
+  var lines = [], offset = 0;
+  String(it.text || "").split("\n").forEach(function(para, pi, paras){
+    var words = [], m, re = /\S+/g;
+    while((m = re.exec(para)) !== null)
+      words.push({ w:m[0], at: offset + m.index });
+    if(!words.length){
+      lines.push({ text:"", map:[], contNext: pi < paras.length - 1 });
+    } else {
+      var cur = null;
+      words.forEach(function(word){
+        if(!cur){
+          cur = { text:word.w, map:[] };
+          for(var i = 0; i < word.w.length; i++) cur.map.push(word.at + i);
+          return;
+        }
+        var test = cur.text + " " + word.w;
+        if(measureCtx.measureText(test).width > it.w && cur.text){
+          cur.contNext = true; lines.push(cur);
+          cur = { text:word.w, map:[] };
+          for(var j = 0; j < word.w.length; j++) cur.map.push(word.at + j);
+        } else {
+          cur.map.push(cur.map[cur.map.length - 1] + 1); /* the space */
+          cur.text = test;
+          for(var k = 0; k < word.w.length; k++) cur.map.push(word.at + k);
+        }
+      });
+      if(cur){ cur.contNext = pi < paras.length - 1; lines.push(cur); }
+    }
+    offset += para.length + 1;
+  });
+  lines.forEach(function(line, i){
+    line.y = it.y + i * lh;
+    line.h = fs;
+    line.w = line.text ? measureCtx.measureText(line.text).width : 0;
+    line.rtl = isRtlText(line.text);
+    line.x = line.rtl ? it.x + it.w - line.w : it.x;
+  });
+  return { lines:lines, lh:lh, fs:fs,
+    height: Math.max(lh, lines.length * lh) };
+}
+
+var runsCache = { sig:"", runs:[] };
+function pageRuns(page){
+  if(!page) return [];
+  var sigParts = [page.id, (page.pdfItems || []).length];
+  page.items.forEach(function(it){
+    if(it.type === "text")
+      sigParts.push(it.id, it.text, it.x, it.y, it.w, it.fontSize, it.bold ? 1 : 0);
+  });
+  var sig = sigParts.join("");
+  if(runsCache.sig === sig) return runsCache.runs;
+  var runs = [];
+  (page.pdfItems || []).forEach(function(a, i){
+    if(!a || !a[0]) return;
+    runs.push({ src:"pdf", idx:runs.length, text:a[0],
+      x:a[1], y:a[2], w:a[3], h:a[4], a:a[5] || 0,
+      eol:!!a[6], rtl:a[7] === "rtl" || isRtlText(a[0]),
+      fs:a[4], bold:false });
+  });
+  page.items.forEach(function(it){
+    if(it.type !== "text" || !String(it.text || "").trim()) return;
+    if(typeof editingText !== "undefined" && editingText === it) return;
+    var lay = layoutTextItem(it);
+    lay.lines.forEach(function(line){
+      if(!line.text) return;
+      runs.push({ src:"typed", idx:runs.length, itemId:it.id,
+        text:line.text, map:line.map, contNext:!!line.contNext,
+        x:line.x, y:line.y, w:line.w, h:line.h, a:0,
+        rtl:line.rtl, fs:lay.fs, bold:!!it.bold });
+    });
+  });
+  runsCache = { sig:sig, runs:runs };
+  return runs;
+}
+function runPrefixW(run, upto){
+  if(upto <= 0) return 0;
+  measureCtx.font = textFont(run.fs || run.h, run.bold);
+  var total = measureCtx.measureText(run.text).width || run.w || 1;
+  var part = measureCtx.measureText(run.text.slice(0, upto)).width;
+  return part * (run.w / total);
+}
+/* char boundary -> offset along the run's direction */
+function runCharOffset(run, idx){
+  idx = Math.max(0, Math.min(run.text.length, idx));
+  var pw = runPrefixW(run, idx);
+  return run.rtl ? run.w - pw : pw;
+}
+function runCharAt(run, localX){
+  var target = run.rtl ? run.w - localX : localX;
+  var lo = 0, hi = run.text.length;
+  while(lo < hi){
+    var mid = (lo + hi) >> 1;
+    if(runPrefixW(run, mid) < target) lo = mid + 1; else hi = mid;
+  }
+  var cands = [Math.max(0, lo - 1), Math.min(run.text.length, lo)];
+  var best = cands[0], bestD = 1e18;
+  cands.forEach(function(i){
+    var d = Math.abs(runPrefixW(run, i) - target);
+    if(d < bestD){ bestD = d; best = i; }
+  });
+  return best;
+}
+/* point -> run-local coords (along direction, from baseline) */
+function runLocal(run, p){
+  var a = run.a || 0, c = Math.cos(a), s = Math.sin(a);
+  var pivotX = run.x - s * run.h, pivotY = run.y + c * run.h;
+  var dx = p.x - pivotX, dy = p.y - pivotY;
+  return { lx: dx * c + dy * s, ly: -dx * s + dy * c };
+}
+function runHit(run, p, padX, padY){
+  var loc = runLocal(run, p);
+  return loc.lx >= -padX && loc.lx <= run.w + padX &&
+    loc.ly >= -run.h - padY && loc.ly <= padY;
+}
+function nearestCharPos(p, opts){
+  opts = opts || {};
+  var page = curPage(); if(!page) return null;
+  var runs = pageRuns(page).filter(function(r){
+    return !opts.src || r.src === opts.src;
+  });
+  if(!runs.length) return null;
+  var best = null, bestScore = 1e18;
+  runs.forEach(function(run){
+    var loc = runLocal(run, p);
+    var dx = loc.lx < 0 ? -loc.lx : (loc.lx > run.w ? loc.lx - run.w : 0);
+    var dy = loc.ly < -run.h ? (-run.h - loc.ly)
+      : (loc.ly > 0 ? loc.ly : 0);
+    /* vertical distance dominates: dragging picks the line first,
+       then the character along it — like a real text layer */
+    var score = dy * 3 + dx;
+    if(opts.mustHit && !runHit(run, p, 8, run.h * 0.45)) return;
+    if(score < bestScore){
+      bestScore = score;
+      best = { run:run, lx:Math.max(0, Math.min(run.w, loc.lx)),
+        score:score };
+    }
+  });
+  if(!best) return null;
+  if(opts.maxScore != null && best.score > opts.maxScore) return null;
+  best.ch = runCharAt(best.run, best.lx);
+  return best;
+}
+
+/* ---------- selection model ---------- */
+var textSel = null; /* {src, anchor:{run,ch}, focus:{run,ch}} */
+function selSegments(sel){
+  sel = sel || textSel;
+  if(!sel) return [];
+  var a = sel.anchor, b = sel.focus;
+  if(a.run.idx > b.run.idx || (a.run.idx === b.run.idx && a.ch > b.ch)){
+    var tmp = a; a = b; b = tmp;
+  }
+  var page = curPage(); if(!page) return [];
+  var runs = pageRuns(page);
+  var segs = [];
+  for(var i = a.run.idx; i <= b.run.idx && i < runs.length; i++){
+    var run = runs[i];
+    if(run.src !== sel.src) continue;
+    var s = (i === a.run.idx) ? a.ch : 0;
+    var e = (i === b.run.idx) ? b.ch : run.text.length;
+    if(e <= s) continue;
+    var o1 = runCharOffset(run, s), o2 = runCharOffset(run, e);
+    var off = Math.min(o1, o2), w = Math.abs(o2 - o1);
+    var ang = run.a || 0;
+    segs.push({ run:run, s:s, e:e, text:run.text.slice(s, e),
+      rect:{ x: run.x + Math.cos(ang) * off,
+             y: run.y + Math.sin(ang) * off,
+             w: Math.max(1, w), h: run.h, a: ang } });
+  }
+  return segs;
+}
+function selText(sel){
+  var segs = selSegments(sel), out = "";
+  segs.forEach(function(seg, i){
+    if(i > 0){
+      var prev = segs[i - 1];
+      var sameLine = Math.abs(seg.rect.y - prev.rect.y) <
+        Math.min(seg.rect.h, prev.rect.h) * 0.6 && !prev.run.eol;
+      if(prev.run.src === "typed" && prev.run.contNext &&
+         prev.run.itemId === seg.run.itemId) out += " ";
+      else if(!sameLine) out += "\n";
+      else if(!/\s$/.test(out) && !/^\s/.test(seg.text) &&
+        seg.rect.x - (prev.rect.x + prev.rect.w) > prev.rect.h * 0.22)
+        out += " ";
+    }
+    out += seg.text;
+  });
+  return out;
+}
+function mergeRects(rects){
+  var sorted = rects.slice().sort(function(p, q){
+    return (p.y - q.y) || (p.x - q.x);
+  });
+  var out = [];
+  sorted.forEach(function(r){
+    var last = out[out.length - 1];
+    if(last && Math.abs(r.a - last.a) < 0.01 &&
+       Math.abs(r.y - last.y) < Math.min(r.h, last.h) * 0.55 &&
+       r.x - (last.x + last.w) < Math.max(r.h, last.h) * 1.1 &&
+       r.x + r.w > last.x - Math.max(r.h, last.h)){
+      var x2 = Math.max(last.x + last.w, r.x + r.w);
+      last.x = Math.min(last.x, r.x);
+      last.w = x2 - last.x;
+      last.y = Math.min(last.y, r.y);
+      last.h = Math.max(last.h, r.h);
+    } else out.push({ x:r.x, y:r.y, w:r.w, h:r.h, a:r.a || 0 });
+  });
+  return out;
+}
+
+/* ============================================================
+   Marks: highlight / underline / color
+   PDF segments -> a "textMark" page item with rects.
+   Typed segments -> ranges on the text item itself, so they
+   follow it when moved / resized / reflowed.
+   ============================================================ */
+function markAlpha(it){
+  return it.alpha != null ? it.alpha
+    : (S().hlOpacity == null ? 42 : S().hlOpacity) / 100;
+}
+function drawMarkRect(ctx, kind, color, r, alpha, text){
+  var a = r.a || 0, c = Math.cos(a), s = Math.sin(a);
+  ctx.save();
+  if(kind === "highlight"){
+    ctx.globalCompositeOperation =
+      (typeof hlBlendMode === "function") ? hlBlendMode() : "multiply";
+    ctx.fillStyle = rgbaOf(color, alpha);
+    ctx.translate(r.x - s * r.h, r.y + c * r.h);
+    ctx.rotate(a);
+    var padY = r.h * 0.1;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(-1.5, -r.h - padY, r.w + 3,
+      r.h + padY * 2, Math.min(4, r.h * 0.22));
+    else ctx.rect(-1.5, -r.h - padY, r.w + 3, r.h + padY * 2);
+    ctx.fill();
+  } else if(kind === "underline"){
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.6, r.h * 0.09);
+    ctx.lineCap = "round";
+    var off = Math.max(2, r.h * 0.14);
+    var px = r.x - s * r.h, py = r.y + c * r.h;
+    ctx.beginPath();
+    ctx.moveTo(px - c * 1 + -s * off, py - s * 1 + c * off);
+    ctx.lineTo(px + c * (r.w + 1) - s * off,
+               py + s * (r.w + 1) + c * off);
+    ctx.stroke();
+  } else if(kind === "color"){
+    /* recolor: cover the original glyphs, redraw the segment
+       fitted into its rect in the chosen color */
+    var page = (typeof v5RenderPage !== "undefined" && v5RenderPage) ||
+      curPage();
+    ctx.translate(r.x - s * r.h, r.y + c * r.h);
+    ctx.rotate(a);
+    ctx.beginPath(); ctx.rect(-1, -r.h * 1.12, r.w + 2, r.h * 1.34);
+    ctx.clip();
+    ctx.fillStyle = (page && page.bgId) ? "#ffffff"
+      : ((page && page.paper) || "#ffffff");
+    ctx.fillRect(-1, -r.h * 1.12, r.w + 2, r.h * 1.34);
+    if(text){
+      ctx.fillStyle = color;
+      ctx.font = textFont(r.h * 0.94, false);
+      ctx.textBaseline = "alphabetic";
+      ctx.direction = isRtlText(text) ? "rtl" : "ltr";
+      ctx.textAlign = "left";
+      var mw = ctx.measureText(text).width || r.w;
+      ctx.save();
+      ctx.scale(r.w / mw, 1);
+      ctx.fillText(text, 0, -r.h * 0.06);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+function drawTextMark(ctx, it){
+  (it.rects || []).forEach(function(r){
+    drawMarkRect(ctx, it.kind, it.color, r, markAlpha(it), r.t);
+  });
+}
+var prevDrawItemV12 = drawItem;
+drawItem = function(ctx, it){
+  if(it && it.type === "textMark"){ drawTextMark(ctx, it); return; }
+  prevDrawItemV12(ctx, it);
+};
+/* typed text with its range marks (clip keeps Arabic shaping) */
+var prevDrawTextItemV12 = drawTextItem;
+drawTextItem = function(ctx, it){
+  if(!it.marks || !it.marks.length){ prevDrawTextItemV12(ctx, it); return; }
+  var lay = layoutTextItem(it);
+  it._h = lay.height;
+  function segRect(line, s, e){
+    measureCtx.font = textFont(lay.fs, it.bold);
+    var total = measureCtx.measureText(line.text).width || line.w || 1;
+    var pw = measureCtx.measureText(line.text.slice(0, s)).width *
+      (line.w / total);
+    var sw = measureCtx.measureText(line.text.slice(s, e)).width *
+      (line.w / total);
+    return { x: line.rtl ? line.x + line.w - pw - sw : line.x + pw,
+      y: line.y, w: Math.max(1, sw), h: lay.fs, a: 0 };
+  }
+  function eachSeg(kind, fn){
+    it.marks.filter(function(mk){ return mk.kind === kind; })
+      .forEach(function(mk){
+        lay.lines.forEach(function(line){
+          if(!line.text || !line.map.length) return;
+          var ls = -1, le = -1;
+          line.map.forEach(function(orig, ci){
+            if(orig >= mk.s && orig < mk.e){
+              if(ls < 0) ls = ci;
+              le = ci + 1;
+            }
+          });
+          if(ls >= 0 && le > ls) fn(mk, line, ls, le);
+        });
+      });
+  }
+  eachSeg("highlight", function(mk, line, s, e){
+    drawMarkRect(ctx, "highlight", mk.color, segRect(line, s, e),
+      markAlpha(mk));
+  });
+  prevDrawTextItemV12(ctx, it);
+  eachSeg("color", function(mk, line, s, e){
+    var r = segRect(line, s, e);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(r.x - 1, r.y - lay.fs * 0.12, r.w + 2, lay.fs * 1.34);
+    ctx.clip();
+    var page = (typeof v5RenderPage !== "undefined" && v5RenderPage) ||
+      curPage();
+    ctx.fillStyle = (page && page.bgId) ? "#ffffff"
+      : ((page && page.paper) || "#ffffff");
+    ctx.fillRect(r.x - 1, r.y - lay.fs * 0.12, r.w + 2, lay.fs * 1.34);
+    ctx.font = textFont(lay.fs, it.bold);
+    ctx.fillStyle = mk.color;
+    ctx.textBaseline = "top";
+    if(line.rtl){
+      ctx.direction = "rtl"; ctx.textAlign = "right";
+      ctx.fillText(line.text, it.x + it.w, line.y);
+    } else {
+      ctx.direction = "ltr"; ctx.textAlign = "left";
+      ctx.fillText(line.text, it.x, line.y);
+    }
+    ctx.restore();
+  });
+  eachSeg("underline", function(mk, line, s, e){
+    drawMarkRect(ctx, "underline", mk.color, segRect(line, s, e), 1);
+  });
+};
+/* keep typed marks sane when the text is edited */
+var prevFinishTextEditV12 = finishTextEdit;
+finishTextEdit = function(commit){
+  var it = (typeof editingText !== "undefined") ? editingText : null;
+  var orig = it ? it.text : null;
+  prevFinishTextEditV12(commit);
+  if(it && commit && it.marks && it.marks.length && it.text !== orig){
+    var prefix = 0, maxP = Math.min(orig.length, it.text.length);
+    while(prefix < maxP && orig[prefix] === it.text[prefix]) prefix++;
+    it.marks = it.marks.filter(function(mk){ return mk.s < prefix; })
+      .map(function(mk){
+        return { s:mk.s, e:Math.min(mk.e, prefix),
+          kind:mk.kind, color:mk.color, alpha:mk.alpha };
+      }).filter(function(mk){ return mk.e > mk.s; });
+    if(!it.marks.length) delete it.marks;
+    drawCurrent();
+  }
+  runsCache.sig = "";
+};
+
+/* item helpers so marks select / move / erase / scale like ink */
+var prevItemBBoxV12 = itemBBox;
+itemBBox = function(it){
+  if(it && it.type === "textMark" && it.rects && it.rects.length){
+    var xs = [], ys = [], xe = [], ye = [];
+    it.rects.forEach(function(r){
+      xs.push(r.x); ys.push(r.y); xe.push(r.x + r.w); ye.push(r.y + r.h);
+    });
+    var x = Math.min.apply(null, xs), y = Math.min.apply(null, ys);
+    return { x:x - 3, y:y - 3,
+      w:Math.max.apply(null, xe) - x + 6,
+      h:Math.max.apply(null, ye) - y + 6 };
+  }
+  if(it && it.type === "stroke" && it.tool === "spray" &&
+     it.points && it.points.length){
+    var b = prevItemBBoxV12(it), pad = sprayRadius(it, it.points[0]);
+    return { x:b.x - pad, y:b.y - pad, w:b.w + pad * 2, h:b.h + pad * 2 };
+  }
+  return prevItemBBoxV12(it);
+};
+var prevHitItemV12 = hitItem;
+hitItem = function(it, p, pad){
+  pad = pad || 0;
+  if(it && it.type === "textMark")
+    return (it.rects || []).some(function(r){
+      return p.x >= r.x - pad && p.x <= r.x + r.w + pad &&
+        p.y >= r.y - pad && p.y <= r.y + r.h + pad;
+    });
+  if(it && it.type === "stroke" && it.tool === "spray" && it.points){
+    var R = sprayRadius(it, it.points[0]) * 0.85 + pad;
+    for(var i = 1; i < it.points.length; i++)
+      if(distSeg(p, it.points[i-1], it.points[i]) <= R) return true;
+    return it.points.length === 1 &&
+      Math.hypot(p.x - it.points[0].x, p.y - it.points[0].y) <= R;
+  }
+  return prevHitItemV12(it, p, pad);
+};
+var prevMoveItemV12 = moveItem;
+moveItem = function(it, dx, dy){
+  if(it && it.type === "textMark"){
+    (it.rects || []).forEach(function(r){ r.x += dx; r.y += dy; });
+    return;
+  }
+  prevMoveItemV12(it, dx, dy);
+};
+if(typeof transformItem === "function"){
+  var prevTransformItemV12 = transformItem;
+  transformItem = function(it, ax, ay, sx, sy){
+    if(it && it.type === "textMark"){
+      (it.rects || []).forEach(function(r){
+        r.x = ax + (r.x - ax) * sx; r.y = ay + (r.y - ay) * sy;
+        r.w = Math.max(1, r.w * sx); r.h = Math.max(1, r.h * sy);
+      });
+      return;
+    }
+    prevTransformItemV12(it, ax, ay, sx, sy);
+  };
+}
+
+/* ---------- apply / remove ---------- */
+function typedRange(seg){
+  var map = seg.run.map || [];
+  if(!map.length) return null;
+  var s = map[Math.min(seg.s, map.length - 1)];
+  var e = map[Math.min(seg.e - 1, map.length - 1)] + 1;
+  return e > s ? { s:s, e:e } : null;
+}
+function applyMark(kind, color){
+  var page = curPage(), segs = selSegments();
+  if(!page || !segs.length) return false;
+  pushHistory();
+  var pdfSegs = segs.filter(function(sg){ return sg.run.src === "pdf"; });
+  if(pdfSegs.length){
+    var rects = (kind === "color")
+      ? pdfSegs.map(function(sg){
+          var r = { x:sg.rect.x, y:sg.rect.y, w:sg.rect.w,
+            h:sg.rect.h, a:sg.rect.a, t:sg.text };
+          return r;
+        })
+      : mergeRects(pdfSegs.map(function(sg){ return sg.rect; }));
+    page.items.push({ id:uid(), type:"textMark", kind:kind,
+      color:color, alpha:markAlpha({}), rects:rects,
+      text:pdfSegs.map(function(sg){ return sg.text; }).join(" ") });
+  }
+  var byItem = {};
+  segs.filter(function(sg){ return sg.run.src === "typed"; })
+    .forEach(function(sg){
+      var range = typedRange(sg);
+      if(range) (byItem[sg.run.itemId] =
+        byItem[sg.run.itemId] || []).push(range);
+    });
+  Object.keys(byItem).forEach(function(itemId){
+    var it = page.items.filter(function(x){ return x.id === itemId; })[0];
+    if(!it) return;
+    if(!Array.isArray(it.marks)) it.marks = [];
+    byItem[itemId].forEach(function(range){
+      /* highlight stacks: a new layer goes on top and the parts of
+         earlier highlights outside this range stay untouched.
+         (PDF marks already stack as separate items.) */
+      if(kind !== "highlight")
+        it.marks = it.marks.filter(function(mk){
+          return !(mk.kind === kind && mk.s < range.e && mk.e > range.s);
+        });
+      it.marks.push({ s:range.s, e:range.e, kind:kind, color:color,
+        alpha:markAlpha({}) });
+    });
+    it.marks.sort(function(p, q){ return p.s - q.s; });
+  });
+  afterEdit();
+  return true;
+}
+function rectsOverlap(p, q){
+  return p.x < q.x + q.w && p.x + p.w > q.x &&
+    p.y < q.y + q.h && p.y + p.h > q.y;
+}
+function markPresent(kind){
+  var page = curPage(), segs = selSegments();
+  if(!page || !segs.length) return false;
+  var selRects = segs.map(function(sg){ return sg.rect; });
+  var inItems = page.items.some(function(it){
+    return it.type === "textMark" && it.kind === kind &&
+      (it.rects || []).some(function(r){
+        return selRects.some(function(sr){ return rectsOverlap(r, sr); });
+      });
+  });
+  if(inItems) return true;
+  return segs.some(function(sg){
+    if(sg.run.src !== "typed") return false;
+    var range = typedRange(sg); if(!range) return false;
+    var it = page.items.filter(function(x){
+      return x.id === sg.run.itemId; })[0];
+    return !!(it && (it.marks || []).some(function(mk){
+      return mk.kind === kind && mk.s < range.e && mk.e > range.s;
+    }));
+  });
+}
+function removeMark(kind){
+  var page = curPage(), segs = selSegments();
+  if(!page || !segs.length || !markPresent(kind)) return false;
+  pushHistory();
+  var selRects = segs.map(function(sg){ return sg.rect; });
+  page.items = page.items.filter(function(it){
+    if(it.type !== "textMark" || it.kind !== kind) return true;
+    it.rects = (it.rects || []).filter(function(r){
+      return !selRects.some(function(sr){ return rectsOverlap(r, sr); });
+    });
+    return it.rects.length > 0;
+  });
+  segs.filter(function(sg){ return sg.run.src === "typed"; })
+    .forEach(function(sg){
+      var range = typedRange(sg); if(!range) return;
+      var it = page.items.filter(function(x){
+        return x.id === sg.run.itemId; })[0];
+      if(!it || !it.marks) return;
+      var out = [];
+      it.marks.forEach(function(mk){
+        if(mk.kind !== kind || mk.e <= range.s || mk.s >= range.e){
+          out.push(mk); return;
+        }
+        if(mk.s < range.s)
+          out.push({ s:mk.s, e:range.s, kind:mk.kind,
+            color:mk.color, alpha:mk.alpha });
+        if(mk.e > range.e)
+          out.push({ s:range.e, e:mk.e, kind:mk.kind,
+            color:mk.color, alpha:mk.alpha });
+      });
+      it.marks = out;
+      if(!it.marks.length) delete it.marks;
+    });
+  afterEdit();
+  return true;
+}
+function copySelText(){
+  var txt = selText();
+  if(!txt) return;
+  function done(){ toast(t("txCopied")); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(function(){
+      fallbackCopy(txt); done();
+    });
+  } else { fallbackCopy(txt); done(); }
+}
+function fallbackCopy(txt){
+  var ta = document.createElement("textarea");
+  ta.value = txt;
+  ta.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  ta.remove();
+}
+
+/* ============================================================
+   Selection overlay (inside #pageWrap, scales with the page)
+   ============================================================ */
+var selLayer = null, selLayerSig = "";
+function ensureSelLayer(){
+  var pw = $("pageWrap");
+  if(!pw) return null;
+  if(!selLayer){
+    selLayer = document.createElement("div");
+    selLayer.id = "textSelLayer";
+    selLayer.setAttribute("aria-hidden", "true");
+  }
+  if(selLayer.parentNode !== pw){
+    var ta = $("textEditor");
+    if(ta && ta.parentNode === pw) pw.insertBefore(selLayer, ta);
+    else pw.appendChild(selLayer);
+    selLayerSig = "";
+  }
+  return selLayer;
+}
+var textDrag = null;
+function renderTextSel(){
+  syncHlTextMode();
+  var layer = ensureSelLayer();
+  if(!layer) return;
+  var segs = textSel ? selSegments() : [];
+  /* while the text-based highlighter is the active tool the blue
+     selection box must not show at all — only the fluorescent
+     highlight (live while dragging, and for any kept selection) */
+  var hlPreview = (textDrag && textDrag.mode === "highlight") ||
+    (tool === "highlighter" && hlMode() === "text");
+  var rects = mergeRects(segs.map(function(sg){ return sg.rect; }));
+  var board = (typeof boardActive === "function") && boardActive();
+  var sc, ox = 0, oy = 0;
+  if(board){ sc = boardView.s; ox = boardView.ox; oy = boardView.oy; }
+  else sc = canvas && PAGE_W
+    ? (parseFloat(canvas.style.width) || PAGE_W * zoom) / PAGE_W : zoom;
+  var sig = [board ? "b" : "p", sc.toFixed(4), ox, oy,
+    hlPreview ? "hl" + inkColor : "sel",
+    rects.map(function(r){
+      return [r.x, r.y, r.w, r.h, r.a].join(",");
+    }).join(";")].join("|");
+  if(sig === selLayerSig) return;
+  selLayerSig = sig;
+  layer.innerHTML = "";
+  rects.forEach(function(r){
+    var d = document.createElement("div");
+    d.className = hlPreview ? "tsel-hl" : "tsel-rect";
+    if(hlPreview)
+      d.style.background = rgbaOf(inkColor,
+        Math.max(0.25, markAlpha({})));
+    d.style.left = (r.x * sc + ox) + "px";
+    d.style.top = (r.y * sc + oy) + "px";
+    d.style.width = Math.max(2, r.w * sc) + "px";
+    d.style.height = Math.max(2, r.h * sc) + "px";
+    if(r.a){
+      d.style.transformOrigin = (-Math.sin(r.a) * r.h * sc) + "px " +
+        (Math.cos(r.a) * r.h * sc) + "px";
+      d.style.transform = "rotate(" + r.a + "rad)";
+    }
+    layer.appendChild(d);
+  });
+}
+function clearTextSel(){
+  if(textSel){ textSel = null; renderTextSel(); }
+}
+var prevDrawCurrentV12 = drawCurrent;
+drawCurrent = function(){
+  prevDrawCurrentV12();
+  renderTextSel();
+};
+var prevApplyZoomV12 = applyZoom;
+applyZoom = function(){
+  prevApplyZoomV12();
+  selLayerSig = "";
+  renderTextSel();
+};
+if(typeof drawBoard === "function"){
+  var prevDrawBoardV12 = drawBoard;
+  drawBoard = function(){
+    prevDrawBoardV12();
+    renderTextSel();
+  };
+}
+["goPage", "openNotebook", "closeEditor"].forEach(function(name){
+  if(typeof window[name] !== "function") return;
+  var orig = window[name];
+  window[name] = function(){
+    textSel = null; textDrag = null; selLayerSig = "";
+    var r = orig.apply(null, arguments);
+    renderTextSel();
+    return r;
+  };
+});
+var prevApplyHistoryV12 = applyHistory;
+applyHistory = function(from, to){
+  var r = prevApplyHistoryV12(from, to);
+  if(r){ textSel = null; runsCache.sig = ""; renderTextSel(); }
+  return r;
+};
+var prevStartTextEditV12 = startTextEdit;
+startTextEdit = function(it, isNew){
+  textSel = null; renderTextSel();
+  prevStartTextEditV12(it, isNew);
+};
+
+/* cursor: I-beam over text, no brush ring in text-highlight */
+var prevMoveBrushCursorV12 = moveBrushCursor;
+moveBrushCursor = function(e){
+  if(tool === "highlighter" && hlMode() === "text"){
+    if(brushCursor) brushCursor.style.display = "none";
+    return;
+  }
+  prevMoveBrushCursorV12(e);
+};
+var prevUpdateBrushCursorV12 = updateBrushCursorSize;
+updateBrushCursorSize = function(){
+  prevUpdateBrushCursorV12();
+  if(canvas && tool === "highlighter" && hlMode() === "text")
+    canvas.style.cursor = "text";
+};
+
+/* ============================================================
+   Right-click menu on a text selection
+   ============================================================ */
+var TEXT_COLORS = ["#dc2626", "#2563eb", "#16a34a", "#7c3aed",
+  "#ea580c", "#db2777", "#0891b2", "#111827"];
+function showTextMenu(clientX, clientY){
+  if(!textSel || !selSegments().length) return;
+  showCtxMenu(clientX, clientY, []); /* creates/positions the shell */
+  var menu = ctxMenuEl;
+  menu.innerHTML = "";
+  function head(txt){
+    var h = document.createElement("div");
+    h.className = "ctx-head"; h.textContent = txt;
+    menu.appendChild(h);
+  }
+  function btn(icon, label, fn, kbd){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = '<span class="ctx-ico">' + icon + "</span><span>" +
+      esc(label) + "</span>" + (kbd ? "<kbd>" + esc(kbd) + "</kbd>" : "");
+    b.addEventListener("click", function(){ closeCtxMenu(); fn(); });
+    menu.appendChild(b);
+    return b;
+  }
+  function swatches(colors, onPick, activeColor){
+    var row = document.createElement("div");
+    row.className = "ctx-swatches";
+    colors.forEach(function(c){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.style.background = c;
+      if(activeColor && c.toLowerCase() === activeColor.toLowerCase())
+        b.className = "active";
+      b.title = c; b.setAttribute("aria-label", c);
+      b.addEventListener("click", function(){
+        closeCtxMenu(); onPick(c);
+      });
+      row.appendChild(b);
+    });
+    menu.appendChild(row);
+  }
+  var chars = selText().length;
+  head(t("txSelected") + " · " + t("txChars")(chars));
+  head(t("txHighlight"));
+  swatches(typeof HL_COLORS !== "undefined" ? HL_COLORS
+      : ["#eaff00", "#39ff6a", "#00e5ff", "#ff2fb3"],
+    function(c){ applyMark("highlight", c); },
+    HL_COLORS && HL_COLORS.indexOf(inkColor.toLowerCase()) >= 0
+      ? inkColor : null);
+  var ulBtn = btn('<span style="text-decoration:underline">U</span>',
+    t("txUnderline"), function(){
+      applyMark("underline", S().textMarkColor || "#dc2626");
+    });
+  var dot = document.createElement("span");
+  dot.className = "ctx-dot";
+  dot.style.background = S().textMarkColor || "#dc2626";
+  dot.style.marginInlineStart = "auto";
+  ulBtn.appendChild(dot);
+  head(t("txColor"));
+  swatches(TEXT_COLORS, function(c){
+    S().textMarkColor = c; save();
+    applyMark("color", c);
+  }, S().textMarkColor);
+  btn("📋", t("txCopy"), copySelText, "Ctrl+C");
+  var removals = [];
+  if(markPresent("highlight"))
+    removals.push([t("txRemoveHl"), function(){ removeMark("highlight"); }]);
+  if(markPresent("underline"))
+    removals.push([t("txRemoveUl"), function(){ removeMark("underline"); }]);
+  if(markPresent("color"))
+    removals.push([t("txRemoveColor"), function(){ removeMark("color"); }]);
+  if(removals.length){
+    var sep = document.createElement("div");
+    sep.className = "ctx-sep"; menu.appendChild(sep);
+    removals.forEach(function(r){ btn("✕", r[0], r[1]); });
+  }
+  menu.hidden = false;
+  var mw = menu.offsetWidth, mh = menu.offsetHeight;
+  menu.style.left = Math.max(8,
+    Math.min(clientX, window.innerWidth - mw - 8)) + "px";
+  menu.style.top = Math.max(8,
+    Math.min(clientY, window.innerHeight - mh - 8)) + "px";
+}
+function pointInTextSel(p){
+  if(!textSel) return false;
+  return selSegments().some(function(sg){
+    var r = sg.rect;
+    return p.x >= r.x - 5 && p.x <= r.x + r.w + 5 &&
+      p.y >= r.y - 5 && p.y <= r.y + r.h + 5;
+  });
+}
+
+/* ============================================================
+   Pointer handling: native-feeling selection drag.
+   No menu while selecting — only short right-click after.
+   ============================================================ */
+var pendingRightText = null;
+var noTextHintAt = 0;
+function noTextHint(){
+  var now = Date.now();
+  if(now - noTextHintAt < 4000) return;
+  noTextHintAt = now;
+  var page = curPage();
+  if(page && page.bgId && page.pdfText && !page.pdfItems)
+    toast(t("hlOldPdf"));
+  else toast(t("hlNoText"));
+}
+function textClickAction(p){
+  var page = curPage(); if(!page) return;
+  var hit = null;
+  for(var i = page.items.length - 1; i >= 0; i--){
+    if(page.items[i].type === "text" && hitItem(page.items[i], p, 4)){
+      hit = page.items[i]; break;
+    }
+  }
+  if(hit){ startTextEdit(hit); return; }
+  if((typeof boardActive === "function") && boardActive()) return;
+  pushHistory();
+  var w = Math.min(460, PAGE_W - p.x - 24);
+  var nt = textItem(Math.max(16, Math.min(p.x, PAGE_W - 180)), p.y,
+    Math.max(170, w), "", textFontSize, inkColor);
+  page.items.push(nt);
+  startTextEdit(nt, true);
+}
+function nearSelCorner(p){
+  if(typeof selectionBBox !== "function") return false;
+  var bb = selectionBBox(); if(!bb) return false;
+  var sc = ((typeof boardActive === "function") && boardActive())
+    ? boardView.s : zoom;
+  var tol = 19 / Math.max(sc, 0.15);
+  return [[bb.x, bb.y], [bb.x2, bb.y], [bb.x, bb.y2], [bb.x2, bb.y2]]
+    .some(function(cn){
+      return Math.hypot(p.x - cn[0], p.y - cn[1]) <= tol;
+    });
+}
+(function wireTextSelection(){
+  var wrap = $("stageWrap");
+  if(!wrap) return;
+
+  wrap.addEventListener("pointerdown", function(e){
+    if(!curNbId || !curPage()) return;
+    if(e.target !== canvas && e.target !== $("pageWrap")) return;
+    if(typeof editingText !== "undefined" && editingText) return;
+
+    /* short right-click on the text selection = its menu;
+       hold or drag = erase, exactly like everywhere else */
+    if(e.pointerType === "mouse" && e.button === 2){
+      var rp = pagePos(e);
+      if(textSel && pointInTextSel(rp)){
+        e.preventDefault(); e.stopPropagation();
+        closeCtxMenu();
+        var pr = { pointerId:e.pointerId, startX:e.clientX,
+          startY:e.clientY, startP:rp, timer:null };
+        pendingRightText = pr;
+        pr.timer = setTimeout(function(){
+          if(pendingRightText !== pr) return;
+          pendingRightText = null;
+          if(typeof drag !== "undefined" && drag) return;
+          try{ canvas.setPointerCapture(pr.pointerId); }catch(err){}
+          startErase({ pointerId:pr.pointerId }, pr.startP);
+          moveBrushCursor(e);
+        }, 300);
+      }
+      return;
+    }
+    if(e.button !== 0 || spaceDown || e.altKey) return;
+    if(typeof drag !== "undefined" && drag) return;
+    if(S().penOnly && e.pointerType === "touch") return;
+    var p = pagePos(e);
+    if(typeof ruler !== "undefined" && ruler.visible &&
+       typeof rulerHit === "function" && rulerHit(p)) return;
+
+    var mode = null;
+    if(tool === "highlighter" && hlMode() === "text") mode = "highlight";
+    else if(tool === "select"){
+      if(nearSelCorner(p)) return;
+      var sel = selectedItems();
+      if(sel.length && sel.some(function(it){ return hitItem(it, p, 6); }))
+        return; /* moving the item selection, as before */
+      mode = "select";
+    }
+    else if(tool === "text") mode = "pendingText";
+    else return;
+
+    var anchor = nearestCharPos(p, mode === "highlight"
+      ? { maxScore: 80 } : { mustHit:true });
+    if(mode !== "highlight" && !anchor){
+      clearTextSel();
+      return; /* box select / create text, as before */
+    }
+    e.preventDefault(); e.stopPropagation();
+    closeCtxMenu();
+    closePanelIfOutside(e);
+    textDrag = { pointerId:e.pointerId, mode:mode,
+      anchor:anchor, focus:anchor, startX:e.clientX, startY:e.clientY,
+      startP:p, moved:false, prevSel:textSel };
+    if(anchor){
+      textSel = { src:anchor.run.src, anchor:anchor, focus:anchor };
+      renderTextSel();
+    }
+    try{ wrap.setPointerCapture(e.pointerId); }catch(err){}
+  }, true);
+
+  wrap.addEventListener("pointermove", function(e){
+    if(pendingRightText && e.pointerId === pendingRightText.pointerId){
+      if(Math.hypot(e.clientX - pendingRightText.startX,
+                    e.clientY - pendingRightText.startY) > 6){
+        var pr = pendingRightText;
+        clearTimeout(pr.timer); pendingRightText = null;
+        e.preventDefault(); e.stopPropagation();
+        if(typeof drag === "undefined" || !drag){
+          try{ canvas.setPointerCapture(pr.pointerId); }catch(err){}
+          startErase({ pointerId:pr.pointerId }, pr.startP);
+          if(typeof drag !== "undefined" && drag && drag.kind === "erase"){
+            eraseAlong(pr.startP, pagePos(e));
+            drag.last = pagePos(e);
+          }
+          moveBrushCursor(e);
+        }
+      }
+      return;
+    }
+    if(textDrag && e.pointerId === textDrag.pointerId){
+      e.preventDefault(); e.stopPropagation();
+      if(Math.hypot(e.clientX - textDrag.startX,
+                    e.clientY - textDrag.startY) > 4)
+        textDrag.moved = true;
+      if(textDrag.mode === "pendingText" && textDrag.moved)
+        textDrag.mode = "select";
+      var p = pagePos(e);
+      if(!textDrag.anchor){
+        var first = nearestCharPos(p, { maxScore: 80 });
+        if(first){
+          textDrag.anchor = first; textDrag.focus = first;
+          textSel = { src:first.run.src, anchor:first, focus:first };
+          renderTextSel();
+        }
+        return;
+      }
+      var focus = nearestCharPos(p, { src:textDrag.anchor.run.src });
+      if(focus){
+        textDrag.focus = focus;
+        textSel = { src:textDrag.anchor.run.src,
+          anchor:textDrag.anchor, focus:focus };
+        renderTextSel(); /* live, continuous — no menu, no toolbar */
+      }
+      return;
+    }
+    /* I-beam hover over selectable text */
+    if(e.pointerType === "mouse" && e.target === canvas && !drag &&
+       (tool === "select" || tool === "text" ||
+        (tool === "highlighter" && hlMode() === "text"))){
+      if(tool === "highlighter"){ canvas.style.cursor = "text"; return; }
+      var hit = nearestCharPos(pagePos(e), { mustHit:true });
+      canvas.style.cursor = hit ? "text"
+        : (tool === "text" ? "text" : "crosshair");
+    }
+  }, true);
+
+  function endTextDrag(e, cancelled){
+    if(pendingRightText && e.pointerId === pendingRightText.pointerId){
+      var pr = pendingRightText;
+      clearTimeout(pr.timer); pendingRightText = null;
+      e.preventDefault(); e.stopPropagation();
+      if(!cancelled) showTextMenu(e.clientX, e.clientY);
+      return true;
+    }
+    if(!textDrag || e.pointerId !== textDrag.pointerId) return false;
+    e.preventDefault(); e.stopPropagation();
+    var td = textDrag; textDrag = null;
+    if(cancelled){
+      textSel = td.prevSel; renderTextSel();
+      return true;
+    }
+    if(td.mode === "pendingText"){
+      clearTextSel();
+      textClickAction(td.startP);
+    } else if(td.mode === "highlight"){
+      if(textSel && selSegments().length){
+        applyMark("highlight", inkColor);
+        textSel = null; /* committed layer only — no blue box on top */
+        renderTextSel();
+      } else {
+        textSel = td.prevSel; renderTextSel();
+        noTextHint();
+      }
+    } else if(!selSegments().length){
+      clearTextSel(); /* plain click on text */
+    }
+    return true;
+  }
+  wrap.addEventListener("pointerup", function(e){ endTextDrag(e, false); }, true);
+  wrap.addEventListener("pointercancel", function(e){ endTextDrag(e, true); }, true);
+  wrap.addEventListener("contextmenu", function(e){
+    if(textSel && e.target === canvas && pointInTextSel(pagePos(e))){
+      e.preventDefault(); e.stopPropagation();
+    }
+  }, true);
+
+  /* double-click a word in Select mode selects the word */
+  wrap.addEventListener("dblclick", function(e){
+    if(tool !== "select" || !curPage() || e.target !== canvas) return;
+    var pos = nearestCharPos(pagePos(e), { mustHit:true });
+    if(!pos) return;
+    e.preventDefault(); e.stopPropagation();
+    var txt = pos.run.text, s = pos.ch, en = pos.ch;
+    var isWord = function(ch){ return /[\p{L}\p{N}_]/u.test(ch || ""); };
+    while(s > 0 && isWord(txt[s - 1])) s--;
+    while(en < txt.length && isWord(txt[en])) en++;
+    if(en <= s){ en = Math.min(txt.length, s + 1); }
+    textSel = { src:pos.run.src,
+      anchor:{ run:pos.run, ch:s }, focus:{ run:pos.run, ch:en } };
+    renderTextSel();
+  }, true);
+
+  window.addEventListener("keydown", function(e){
+    if(!textSel || !curNbId) return;
+    if(typeof isTextEditingTarget === "function" &&
+       isTextEditingTarget(e)) return;
+    var mod = e.ctrlKey || e.metaKey;
+    if(mod && (e.key === "c" || e.key === "C" || e.code === "KeyC")){
+      e.preventDefault(); e.stopPropagation();
+      copySelText();
+    } else if(mod && (e.key === "a" || e.key === "A" || e.code === "KeyA")){
+      var runs = pageRuns(curPage()).filter(function(r){
+        return r.src === textSel.src;
+      });
+      if(runs.length){
+        e.preventDefault(); e.stopPropagation();
+        textSel = { src:textSel.src,
+          anchor:{ run:runs[0], ch:0 },
+          focus:{ run:runs[runs.length - 1],
+            ch:runs[runs.length - 1].text.length } };
+        renderTextSel();
+      }
+    } else if(e.key === "Escape" &&
+              !(typeof ctxMenuEl !== "undefined" && ctxMenuEl &&
+                !ctxMenuEl.hidden)){
+      clearTextSel();
+    }
+  }, true);
+})();
+
+/* ============================================================
+   Highlighter toggle: Text based ⇄ Free pen
+   ============================================================ */
+function hlModeControls(){
+  var sect = document.createElement("div");
+  sect.className = "panel-sect hl-mode-sect";
+  sect.appendChild(segRow("hlMode",
+    [{ value:"text", label:"hlModeText" },
+     { value:"free", label:"hlModeFree" }],
+    hlMode(), function(v){
+      S().hlMode = v; save();
+      updateBrushCursorSize();
+      syncHlTextMode(); renderTextSel();
+      if(openPanelKind) openPanel(openPanelKind, true);
+    }));
+  var note = document.createElement("p");
+  note.className = "hl-mode-note";
+  note.textContent = t("hlModeHint");
+  sect.appendChild(note);
+  var page = curPage();
+  if(page && page.bgId && page.pdfText && !page.pdfItems){
+    var old = document.createElement("p");
+    old.className = "hl-mode-note";
+    old.textContent = t("hlOldPdf");
+    sect.appendChild(old);
+  }
+  return sect;
+}
+function addHighlighterTile(panel){
+  var grid = panel.querySelector(".pen-grid");
+  if(!grid || grid.querySelector("[data-pen-tile='highlighter']")) return;
+  var hlColor = (S().toolColors && S().toolColors.highlighter) ||
+    (tool === "highlighter" ? inkColor : "#eaff00");
+  var b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("data-pen-tile", "highlighter");
+  b.className = "pen-type hl-tile" +
+    (tool === "highlighter" ? " active" : "");
+  b.innerHTML = svgIcon(toolDefSvg("highlighter")) +
+    "<span>" + esc(t("tool_highlighter")) + "</span><small>" +
+    esc(otherLangName("tool_highlighter")) + "</small>" +
+    '<span class="hl-chip" aria-hidden="true"></span>';
+  b.querySelector(".hl-chip").style.background =
+    rgbaOf(hlColor, Math.max(0.55, markAlpha({})));
+  b.title = t("tool_highlighter") + " · " +
+    otherLangName("tool_highlighter");
+  b.setAttribute("aria-label", b.title);
+  b.addEventListener("click", function(){
+    setTool("highlighter");
+    openPanel("pen", true); /* its settings: mode toggle, colors, opacity */
+  });
+  grid.insertBefore(b, grid.firstChild);
+}
+var prevOpenPanelV12 = openPanel;
+openPanel = function(kind, keepScroll){
+  prevOpenPanelV12(kind, keepScroll);
+  var panel = $("toolPanel");
+  if(!panel || panel.hidden) return;
+  syncHlTextMode();
+  if(kind === "pen") addHighlighterTile(panel);
+  if(kind === "pen" && tool === "highlighter"){
+    var sect = hlModeControls();
+    var cv = panel.querySelector("#penPreview");
+    if(cv && cv.nextSibling) panel.insertBefore(sect, cv.nextSibling);
+    else panel.appendChild(sect);
+  } else if(kind === "color" && tool === "highlighter"){
+    var sect2 = hlModeControls();
+    var h3 = panel.querySelector("h3");
+    if(h3 && h3.nextSibling) panel.insertBefore(sect2, h3.nextSibling);
+    else panel.appendChild(sect2);
+  } else if(kind === "pen" && tool === "pen" && S().penType === "spray"){
+    var note = document.createElement("p");
+    note.className = "hl-mode-note";
+    note.textContent = t("sprayHint");
+    var grid = panel.querySelector(".pen-grid");
+    if(grid && grid.nextSibling) panel.insertBefore(note, grid.nextSibling);
+    else panel.appendChild(note);
+  }
+};
+var prevBuildSettingsV12 = buildSettings;
+buildSettings = function(){
+  prevBuildSettingsV12();
+  var body = $("settingsBody");
+  if(!body) return;
+  var sect = document.createElement("div");
+  sect.className = "set-row";
+  sect.innerHTML = '<div class="wheel-set-head">' +
+    esc(t("hlMode")) + "</div>";
+  sect.appendChild(segRow("hlMode",
+    [{ value:"text", label:"hlModeText" },
+     { value:"free", label:"hlModeFree" }],
+    hlMode(), function(v){
+      S().hlMode = v; save(); updateBrushCursorSize();
+      syncHlTextMode(); renderTextSel();
+      var modal = document.querySelector("#settingsModal .modal");
+      var scroll = modal ? modal.scrollTop : 0;
+      buildSettings();
+      if(modal) modal.scrollTop = scroll;
+    }));
+  var note = document.createElement("p");
+  note.className = "wheel-set-hint";
+  note.textContent = t("hlModeHint");
+  sect.appendChild(note);
+  body.appendChild(sect);
+};
+
+ensureSelLayer();
+syncHlTextMode();
+renderTextSel();
 })();
 </script>
 </body>
