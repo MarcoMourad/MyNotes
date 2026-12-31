@@ -39,6 +39,8 @@
 - ✒️ **Chalk Nib identity** — new logo/icon, "your own notes in one place"
 - 🔤 **Text selection** — select PDF/typed text, right-click for highlight/underline/color/copy; text-based highlighter snaps to lines with layering, toggle Text based / Free pen
 - 🎨 **Spray brush** — realistic airbrush that builds up as you hold
+- 🗂️ **Tabs & shortcuts** — Ctrl+Tab switching, drag tab out into its own window, Ctrl+F find, Ctrl+K command palette, full keyboard shortcuts
+- 🦀 **Tauri (Rust) desktop app** — small native Windows installer built by GitHub Actions (`.github/workflows/build-windows.yml`)
 - 🌙 Calm dark interface with notebook tabs, grouped toolbar, and favorite pens bar
 - 🌐 **Arabic / English** UI toggle (RTL/LTR)
 - 🔒 **Private by design** — everything is stored locally on your device, no account, no cloud, no tracking

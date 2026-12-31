@@ -7,10 +7,10 @@ const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
 } else {
-  let mainWindow = null;
+  const windows = new Set();
 
-  function createWindow() {
-    mainWindow = new BrowserWindow({
+  function createWindow(hash) {
+    const mainWindow = new BrowserWindow({
       width: 1440,
       height: 920,
       minWidth: 900,
@@ -36,14 +36,22 @@ if (!gotLock) {
     });
 
     mainWindow.removeMenu();
-    mainWindow.loadFile(path.join(__dirname, 'index.html'));
+    windows.add(mainWindow);
+    if (hash) mainWindow.loadFile(path.join(__dirname, 'index.html'), { hash });
+    else mainWindow.loadFile(path.join(__dirname, 'index.html'));
     mainWindow.once('ready-to-show', () => {
       mainWindow.maximize();
       mainWindow.show();
     });
 
-    // Never open browser windows/popups from inside the app.
+    // Tab tear-off: same-app file windows open as independent MyNotes windows.
+    // External links go to the system browser; other popups are denied.
     mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+      if (url.startsWith('file://')) {
+        const hash = url.includes('#') ? url.split('#')[1] : '';
+        createWindow(hash);
+        return { action: 'deny' };
+      }
       if (url.startsWith('http://') || url.startsWith('https://')) {
         shell.openExternal(url);
       }
@@ -65,18 +73,20 @@ if (!gotLock) {
     });
 
     mainWindow.on('closed', () => {
-      mainWindow = null;
+      windows.delete(mainWindow);
     });
+    return mainWindow;
   }
 
   app.on('second-instance', () => {
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      mainWindow.focus();
+    const win = [...windows][0];
+    if (win) {
+      if (win.isMinimized()) win.restore();
+      win.focus();
     }
   });
 
-  app.whenReady().then(createWindow);
+  app.whenReady().then(() => createWindow());
 
   app.on('window-all-closed', () => {
     app.quit();
